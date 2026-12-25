@@ -5,7 +5,9 @@
 <main id="app"></main>
 <script src="store.js"></script>
 <script>
-let db, tab = 'n', editing = null;
+let db, tab = 'n', editing = null, otab = 'P';
+const stageOf = o => o.done ? 'D' : Date.now() - o.at < 120000 ? 'P' : 'S';
+setInterval(() => { if (db && tab === 'o') show(); }, 30000);
 const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
 const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
 const inp = (n, l, v, t = 'text') => `<input name="${n}" type="${t}" placeholder="${l}" value="${esc(v)}">`;
@@ -18,7 +20,7 @@ const TABS = {
 };
 function show() {
   let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='r';show()">Reviews</button>`;
-  if (tab === 'o') html += db.orders.map(o => {
+  if (tab === 'o') html += '<h2>Orders</h2>' + ['P', 'S', 'D'].map(s => `<button onclick="otab='${s}';show()">${s} Orders (${db.orders.filter(o => stageOf(o) === s).length})</button> `).join('') + (db.orders.filter(o => stageOf(o) === otab).map(o => {
     const u = db.users.find(u => u.email === o.email) || {};
     const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
     const p = db.products.find(p => p.id === o.pid) || {}, c = db.cats.find(c => c.id === p.cat) || {};
@@ -30,7 +32,7 @@ function show() {
       `Delivery charge (once per checkout, not per product): ৳${o.fee}`
     ].join('\n');
     return `<div class="box"><b>${stage}</b>${p.files ? `<div style="max-width:90px">${media(p.files[0])}</div>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
-  }).join('') || '<p>No orders yet.</p>';
+  }).join('') || '<p>No orders here.</p>');
   else if (tab === 'r') html += '<h2>Reviews</h2>' + (db.products.map(p => {
     const l = db.reviews.filter(r => r.pid === p.id);
     return `<details class="box"><summary>${esc(p.name)} (${l.length})</summary>${l.map(r => `<p>${esc(r.name)}, ${r.stars}★: ${esc(r.text)} <button onclick="removeReview('${r.id}')">Remove</button></p>`).join('') || '<p>No reviews.</p>'}</details>`;
