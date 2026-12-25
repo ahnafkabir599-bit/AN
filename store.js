@@ -1,5 +1,5 @@
 // All data is saved on your own server. When the tunnel link changes, update this line only.
-const STORAGE_URL = " https://territory-process-somerset-territory.trycloudflare.com";
+const STORAGE_URL = "https://companion-maintaining-notify-cite.trycloudflare.com";
 
 let adminPassword = '', queue = Promise.resolve();
 async function api(path, body) {
@@ -32,6 +32,10 @@ function save(db, key) {
 }
 const readFile = f => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const media = s => /^data:video|\.(mp4|webm|mov)$/.test(s || '') ? `<video src="${s}" muted autoplay loop playsinline></video>` : `<img src="${s || ''}" alt="">`;
+// Cloudinary links get automatic format and quality
+const media = s => {
+  const url = (s || '').replace(/(res\.cloudinary\.com\/[^/]+\/(image|video)\/upload\/)/, '$1f_auto,q_auto/');
+  return /^data:video|\/video\/upload\/|\.(mp4|webm|mov)$/.test(url) ? `<video src="${url}" muted autoplay loop playsinline></video>` : `<img src="${url}" alt="">`;
+};
 const price = p => Math.round(p.price * (1 - (p.offer || 0) / 100));
 const uid = () => Date.now().toString(36);
