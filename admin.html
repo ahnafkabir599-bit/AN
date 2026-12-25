@@ -5,7 +5,7 @@
 <main id="app"></main>
 <script src="store.js"></script>
 <script>
-const PASSWORD = '1234'; // <-- set your own password here
+const PASSWORD = '1122'; // <-- set your own password here
 let db, tab = 'n', editing = null;
 const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
 const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
