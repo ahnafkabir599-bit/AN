@@ -1,5 +1,5 @@
 // All data is saved on your own server. When the tunnel link changes, update this line only.
-const STORAGE_URL = "https://choice-player-relevant-lit.z1.trycloudflare.com";
+const STORAGE_URL = " https://territory-process-somerset-territory.trycloudflare.com";
 
 let adminPassword = '', queue = Promise.resolve();
 async function api(path, body) {
