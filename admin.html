@@ -46,16 +46,32 @@ Phone: ${esc(u.phone)}<br>Password: ${esc(u.password || 'Not set')}<br>City: ${e
   }
   app.innerHTML = html;
 }
+// Unsigned upload: no API secret is used
+async function upload(f) {
+  const kind = f.type.startsWith('video') ? 'video' : 'image';
+  const body = new FormData();
+  body.append('file', f);
+  body.append('upload_preset', 'an_store');
+  const res = await fetch(`https://api.cloudinary.com/v1_1/g4phcxrn/${kind}/upload`, {method: 'POST', body});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || 'Upload failed');
+  return data.secure_url;
+}
 async function put(el) {
   const key = TABS[tab][1], old = db[key].find(i => i.id === editing), x = {...old, id: editing || uid()};
   for (const i of el.querySelectorAll('[name]')) {
     if (i.type !== 'file') x[i.name] = i.value;
     else if (i.files.length) {
-      const all = await Promise.all([...i.files].slice(0, 10).map(readFile));
+      const button = el.querySelector('button');
+      button.disabled = true; button.textContent = 'Uploading...';
+      let all;
+      try { all = await Promise.all([...i.files].slice(0, 10).map(upload)); }
+      catch (e) { button.disabled = false; button.textContent = 'Try again'; return alert('Upload failed: ' + e.message); }
       x[i.name] = i.name === 'files' ? all : all[0];
     }
   }
   if ((tab === 'n' && !x.file) || (tab === 'p' && (!x.files || !x.name || !x.price)) || (tab === 'c' && !x.name) || (tab === 't' && !x.text) || (tab === 'k' && !x.value)) return alert('Please fill in all fields');
+  if (tab === 'p' && x.files) x.image = x.files[0];
   old ? Object.assign(old, x) : db[key].push(x);
   editing = null; await save(db, key); db = await load(); show();
 }
