@@ -5,7 +5,6 @@
 <main id="app"></main>
 <script src="store.js"></script>
 <script>
-const PASSWORD = '1122'; // <-- set your own password here
 let db, tab = 'n', editing = null;
 const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
 const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
@@ -56,16 +55,17 @@ async function put(el) {
   }
   if ((tab === 'n' && !x.file) || (tab === 'p' && (!x.files || !x.name || !x.price)) || (tab === 'c' && !x.name) || (tab === 't' && !x.text) || (tab === 'k' && !x.value)) return alert('Please fill in all fields');
   old ? Object.assign(old, x) : db[key].push(x);
-  editing = null; await save(db); show();
+  editing = null; await save(db, key); db = await load(); show();
 }
-function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db); show(); }
-function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db); show(); }
-function removeReview(id) { if (!confirm('Remove this review?')) return; db.reviews = db.reviews.filter(r => r.id !== id); save(db); show(); }
+function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db, k); show(); }
+function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db, 'orders'); show(); }
+function removeReview(id) { if (!confirm('Remove this review?')) return; db.reviews = db.reviews.filter(r => r.id !== id); save(db, 'reviews'); show(); }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !db) return;
   db = await load();
   if ('oar'.includes(tab)) show();
 });
-if (prompt('Admin password') === PASSWORD) load().then(d => { db = d; show(); });
-else app.textContent = 'Wrong password. Reload to try again.';
+adminPassword = prompt('Admin password') || '';
+if (adminPassword) load().then(d => { db = d; show(); }).catch(e => app.textContent = e.message + '. Reload to try again.');
+else app.textContent = 'Password required. Reload to try again.';
 </script></body></html>
