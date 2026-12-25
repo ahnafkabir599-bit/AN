@@ -1,4 +1,4 @@
-// Shob data ekhane save hoy. Cloud storage pore add korle SHUDHU ei file bodlate hobe.
+// All data is saved here. To add cloud storage later, change only this file.
 const idb = () => new Promise((ok, no) => {
   const r = indexedDB.open('anstore', 1);
   r.onupgradeneeded = () => r.result.createObjectStore('s');
@@ -8,7 +8,7 @@ async function load() {
   const d = await idb();
   return new Promise(ok => {
     const r = d.transaction('s').objectStore('s').get('db');
-    r.onsuccess = () => ok(r.result || {notices:[], ticker:[], cats:[], products:[], users:[], orders:[]});
+    r.onsuccess = () => ok({notices:[], ticker:[], cats:[], products:[], users:[], orders:[], contacts:[], ...r.result});
   });
 }
 async function save(db) {
