@@ -46,7 +46,7 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
     return `<h2>Notifications</h2>${l.map(a => `<div class="box"><b>${a.text}</b><br><span translate="no">${esc(a.name)}</span><br><small>${new Date(a.at).toLocaleString(BN ? 'bn-BD' : 'en-GB')}</small></div>`).join('') || '<p>No notifications yet.</p>'}`;
   },
   about: () => `<h2>About Us</h2><p>AN Store is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.</p>`,
-  contact: () => `<h2>Contact Us</h2><p>Forgot your password? Send us a message with your registered email and phone number.</p>
+  contact: () => `<h2>Contact Us</h2><button onclick="resetPassword()">Send password reset email</button><p>Forgot your password? Send us a message with your registered email and phone number.</p>
 ${db.contacts.map(c => `<a class="btn" target="_blank" rel="noopener" href="${link(c)}">${esc(c.type)}</a> `).join('') || '<p>No contact options added yet.</p>'}`,
   register: () => form('Register', {email: sessionStorage.pending}),
   edit: () => need() ? form('Edit profile', me()) : '',
@@ -92,18 +92,22 @@ function review(oid) {
 function sendReview(oid) {
   const text = app.querySelector('dialog textarea').value.trim(), o = db.orders.find(x => x.id === oid);
   if (!rating || !text) return alert(t('Choose stars and write a review'));
-  db.reviews.push({id: uid(), pid: o.pid, name: me().name, stars: rating, text});
+  db.reviews.push({id: oid, pid: o.pid, name: me().name, stars: rating, text});
   o.reviewed = true; save(db); show();
 }
 async function login(el) {
-  const email = el.email.value.trim().toLowerCase();
   try {
-    const r = await api('api/login', {email, password: el.password.value});
-    if (r.new) { sessionStorage.pending = email; location.hash = 'register'; return; }
-    localStorage.token = r.token; localStorage.email = r.email; location.hash = 'home';
-  } catch (e) { alert(t(e.message)); }
+    await auth.signInWithEmailAndPassword(el.email.value.trim(), el.password.value);
+    location.hash = 'home';
+  } catch { alert(t('Wrong email or password. New here? Tap Create account.')); }
 }
-function logout() { localStorage.removeItem('email'); localStorage.removeItem('token'); location.hash = 'login'; }
+async function logout() { await auth.signOut(); localStorage.removeItem('email'); location.hash = 'login'; }
+async function resetPassword() {
+  const email = prompt(t('Email'));
+  if (!email) return;
+  try { await auth.sendPasswordResetEmail(email.trim()); alert(t('If this account exists, a reset email has been sent.')); }
+  catch (e) { alert(e.message); }
+}
 function link(c) {
   const v = c.value.trim(), id = encodeURIComponent(v.replace(/^@/, ''));
   if (c.type === 'WhatsApp') return 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '880');
@@ -112,15 +116,19 @@ function link(c) {
 }
 function form(title, u) {
   const f = (n, label) => `<input name="${n}" placeholder="${label}" value="${esc(u[n])}" required>`;
-  return `<h2>${title}</h2><form onsubmit="event.preventDefault();profileSave(this)">${f('name', 'Name')}${f('phone', 'Phone number')}${f('email', 'Email')}<input name="password" type="password" minlength="6" placeholder="Password (at least 6 characters)" value="${esc(u.password)}" required>
+  return `<h2>${title}</h2><form onsubmit="event.preventDefault();profileSave(this)">${f('name', 'Name')}${f('phone', 'Phone number')}${f('email', 'Email')}<input name="password" type="password" minlength="6" placeholder="${me() ? 'New password (optional)' : 'Password (at least 6 characters)'}" ${me() ? '' : 'required'}>
 <select name="city" required><option value="">City (district)</option>${DIST.map(d => `<option ${d === u.city ? 'selected' : ''}>${d}</option>`).join('')}</select>${f('area', 'Area (thana / upazila)')}
 <textarea name="address" placeholder="Full address" required oninput="const w=this.value.split(/\\s+/);if(w.length>100)this.value=w.slice(0,100).join(' ');this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(u.address)}</textarea><button>Done</button></form>`;
 }
 async function profileSave(el) {
+  const {password, email, ...data} = Object.fromEntries(new FormData(el));
   try {
-    const r = await api('api/profile', Object.fromEntries(new FormData(el)));
-    localStorage.token = r.token; localStorage.email = r.email; location.hash = 'profile';
-  } catch (e) { alert(t(e.message)); }
+    let user = auth.currentUser;
+    if (!user) user = (await auth.createUserWithEmailAndPassword(email.trim(), password)).user;
+    else if (password) await user.updatePassword(password);
+    await fs.doc('users/' + user.uid).set({...data, email: user.email}, {merge: true});
+    localStorage.email = user.email; location.hash = 'profile';
+  } catch (e) { alert(e.message); }
 }
 const items = () => (me().cart || []).map(id => db.products.find(p => p.id === id)).filter(Boolean);
 function order(fee) {
