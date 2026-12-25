@@ -48,7 +48,7 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
   about: () => `<h2>About Us</h2><p>AN Store is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.</p>`,
   contact: () => `<h2>Contact Us</h2><p>Forgot your password? Send us a message with your registered email and phone number.</p>
 ${db.contacts.map(c => `<a class="btn" target="_blank" rel="noopener" href="${link(c)}">${esc(c.type)}</a> `).join('') || '<p>No contact options added yet.</p>'}`,
-  register: () => form('Register', {email: localStorage.email}),
+  register: () => form('Register', {email: sessionStorage.pending}),
   edit: () => need() ? form('Edit profile', me()) : '',
   profile: () => {
     if (!need()) return '';
@@ -95,15 +95,15 @@ function sendReview(oid) {
   db.reviews.push({id: uid(), pid: o.pid, name: me().name, stars: rating, text});
   o.reviewed = true; save(db); show();
 }
-function login(el) {
-  const email = el.email.value.trim().toLowerCase(), pass = el.password.value;
-  const u = db.users.find(x => x.email === email);
-  if (u && u.password && u.password !== pass) return alert(t('Wrong password'));
-  if (u && !u.password) { u.password = pass; save(db); } // account made before passwords existed
-  localStorage.email = email;
-  location.hash = u ? 'home' : 'register';
+async function login(el) {
+  const email = el.email.value.trim().toLowerCase();
+  try {
+    const r = await api('api/login', {email, password: el.password.value});
+    if (r.new) { sessionStorage.pending = email; location.hash = 'register'; return; }
+    localStorage.token = r.token; localStorage.email = r.email; location.hash = 'home';
+  } catch (e) { alert(t(e.message)); }
 }
-function logout() { localStorage.removeItem('email'); location.hash = 'login'; }
+function logout() { localStorage.removeItem('email'); localStorage.removeItem('token'); location.hash = 'login'; }
 function link(c) {
   const v = c.value.trim(), id = encodeURIComponent(v.replace(/^@/, ''));
   if (c.type === 'WhatsApp') return 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '880');
@@ -116,13 +116,11 @@ function form(title, u) {
 <select name="city" required><option value="">City (district)</option>${DIST.map(d => `<option ${d === u.city ? 'selected' : ''}>${d}</option>`).join('')}</select>${f('area', 'Area (thana / upazila)')}
 <textarea name="address" placeholder="Full address" required oninput="const w=this.value.split(/\\s+/);if(w.length>100)this.value=w.slice(0,100).join(' ');this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(u.address)}</textarea><button>Done</button></form>`;
 }
-function profileSave(el) {
-  const data = Object.fromEntries(new FormData(el)); data.email = data.email.toLowerCase();
-  const old = me();
-  if (db.users.some(u => u !== old && u.email === data.email)) return alert(t('This email is already registered'));
-  if (old) { db.orders.forEach(o => { if (o.email === old.email) o.email = data.email; }); Object.assign(old, data); }
-  else db.users.push(data);
-  localStorage.email = data.email; save(db); location.hash = 'profile';
+async function profileSave(el) {
+  try {
+    const r = await api('api/profile', Object.fromEntries(new FormData(el)));
+    localStorage.token = r.token; localStorage.email = r.email; location.hash = 'profile';
+  } catch (e) { alert(t(e.message)); }
 }
 const items = () => (me().cart || []).map(id => db.products.find(p => p.id === id)).filter(Boolean);
 function order(fee) {
@@ -158,11 +156,12 @@ function show() {
     });
   }, 3000);
 }
-const refresh = async () => { db = await load(); show(); };
+const offline = () => { app.textContent = 'Cannot reach the store server. Please try again later.'; };
+const refresh = async () => { try { db = await load(); } catch { return offline(); } show(); };
 onhashchange = refresh;
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) return;
-  db = await load();
+  try { db = await load(); } catch { return; }
   if (/^#(orders|product|home|notifications)|^$/.test(location.hash) && !app.querySelector('dialog')) show();
 });
 refresh();
