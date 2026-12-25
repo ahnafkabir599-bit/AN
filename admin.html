@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AN Store Admin</title><link rel="stylesheet" href="style.css"></head><body>
+<header><b>AN Store Admin</b></header>
+<main id="app"></main>
+<script src="store.js"></script>
+<script>
+const PASSWORD = '1122'; // <-- ekhane nijer password din
+let db, tab = 'n', editing = null;
+const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
+const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
+const inp = (n, l, v, t = 'text') => `<input name="${n}" type="${t}" placeholder="${l}" value="${esc(v)}">`;
+const TABS = {
+  n: ['N Board', 'notices', x => file('file') + cats(x.cat), x => media(x.file)],
+  t: ['Notice', 'ticker', x => inp('text', 'Notice text', x.text), x => esc(x.text)],
+  c: ['Catalogue', 'cats', x => inp('name', 'Catalogue name', x.name) + file('img'), x => media(x.img) + esc(x.name)],
+  p: ['Products', 'products', x => inp('name', 'Product name', x.name) + `<textarea name="desc" placeholder="Description">${esc(x.desc)}</textarea>` + file('files') + cats(x.cat) + inp('price', 'Price', x.price, 'number') + inp('offer', 'Offer %', x.offer, 'number'), x => media(x.files[0]) + esc(x.name) + ' ৳' + price(x)]
+};
+function show() {
+  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button>`;
+  if (tab === 'o') html += db.orders.map(o => {
+    const u = db.users.find(u => u.email === o.email) || {};
+    const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
+    const info = `${u.name}\n${u.phone}\n${u.address}, ${u.area}, ${u.city}\n${o.name} ৳${o.price} + delivery ৳${o.fee}`;
+    return `<div class="box"><b>${stage}</b><pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
+  }).join('') || '<p>No orders yet.</p>';
+  else {
+    const [title, key, fields, view] = TABS[tab], x = db[key].find(i => i.id === editing) || {};
+    html += `<h2>${title}</h2><form class="box" onsubmit="event.preventDefault();put(this)">${fields(x)}<button>${editing ? 'Save' : 'Add'}</button></form>` +
+      db[key].map(i => `<div class="box"><div style="max-width:90px">${view(i)}</div><button onclick="editing='${i.id}';show()" aria-label="Edit">✏️</button> <button onclick="del('${i.id}')" aria-label="Delete">🗑️</button></div>`).join('');
+  }
+  app.innerHTML = html;
+}
+async function put(el) {
+  const key = TABS[tab][1], old = db[key].find(i => i.id === editing), x = {...old, id: editing || uid()};
+  for (const i of el.querySelectorAll('[name]')) {
+    if (i.type !== 'file') x[i.name] = i.value;
+    else if (i.files.length) {
+      const all = await Promise.all([...i.files].slice(0, 10).map(readFile));
+      x[i.name] = i.name === 'files' ? all : all[0];
+    }
+  }
+  if ((tab === 'n' && !x.file) || (tab === 'p' && (!x.files || !x.name || !x.price)) || (tab === 'c' && !x.name) || (tab === 't' && !x.text)) return alert('Please fill in all fields');
+  old ? Object.assign(old, x) : db[key].push(x);
+  editing = null; await save(db); show();
+}
+function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db); show(); }
+function mark(id) { db.orders.find(o => o.id === id).done = true; save(db); show(); }
+if (prompt('Admin password') === PASSWORD) load().then(d => { db = d; show(); });
+else app.textContent = 'Wrong password. Reload to try again.';
+</script></body></html>
