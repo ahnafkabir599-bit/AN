@@ -5,7 +5,7 @@
 <main id="app"></main>
 <script src="store.js"></script>
 <script>
-const PASSWORD = '1122'; // <-- set your own password here
+const PASSWORD = '1234'; // <-- set your own password here
 let db, tab = 'n', editing = null;
 const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
 const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
@@ -18,13 +18,24 @@ const TABS = {
   k: ['Contacts', 'contacts', x => `<select name="type">${['WhatsApp', 'Instagram', 'Facebook', 'Telegram', 'Gmail'].map(t => `<option ${t === x.type ? 'selected' : ''}>${t}</option>`).join('')}</select>` + inp('value', 'Number, username or email', x.value), x => esc(x.type + ': ' + x.value)]
 };
 function show() {
-  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button>`;
+  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='r';show()">Reviews</button>`;
   if (tab === 'o') html += db.orders.map(o => {
     const u = db.users.find(u => u.email === o.email) || {};
     const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
-    const info = `${u.name}\n${u.phone}\n${u.address}, ${u.area}, ${u.city}\n${o.name} ৳${o.price} + delivery ৳${o.fee}`;
-    return `<div class="box"><b>${stage}</b><pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
+    const p = db.products.find(p => p.id === o.pid) || {}, c = db.cats.find(c => c.id === p.cat) || {};
+    const info = [
+      `Order ID: ${o.id}`, `Order date: ${new Date(o.at).toLocaleString('en-GB')}`,
+      `Name: ${u.name}`, `Phone: ${u.phone}`, `Email: ${o.email}`, `Address: ${u.address}, ${u.area}, ${u.city}`,
+      `Product: ${o.name}`, `Catalogue: ${c.name || '-'}`, `Description: ${o.desc ?? p.desc ?? '-'}`,
+      `Regular price: ৳${o.listPrice ?? p.price ?? o.price}`, `Offer: ${o.offer ?? p.offer ?? 0}%`, `Sale price: ৳${o.price}`,
+      `Delivery charge (once per checkout, not per product): ৳${o.fee}`
+    ].join('\n');
+    return `<div class="box"><b>${stage}</b>${p.files ? `<div style="max-width:90px">${media(p.files[0])}</div>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders yet.</p>';
+  else if (tab === 'r') html += '<h2>Reviews</h2>' + (db.products.map(p => {
+    const l = db.reviews.filter(r => r.pid === p.id);
+    return `<details class="box"><summary>${esc(p.name)} (${l.length})</summary>${l.map(r => `<p>${esc(r.name)}, ${r.stars}★: ${esc(r.text)} <button onclick="removeReview('${r.id}')">Remove</button></p>`).join('') || '<p>No reviews.</p>'}</details>`;
+  }).join('') || '<p>No products yet.</p>');
   else if (tab === 'a') html += '<h2>Accounts</h2>' + (db.users.map(u => `<details class="box"><summary>${esc(u.name)} (${esc(u.email)})</summary>
 Phone: ${esc(u.phone)}<br>Password: ${esc(u.password || 'Not set')}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}</details>`).join('') || '<p>No accounts yet.</p>');
   else {
@@ -48,7 +59,13 @@ async function put(el) {
   editing = null; await save(db); show();
 }
 function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db); show(); }
-function mark(id) { db.orders.find(o => o.id === id).done = true; save(db); show(); }
+function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db); show(); }
+function removeReview(id) { if (!confirm('Remove this review?')) return; db.reviews = db.reviews.filter(r => r.id !== id); save(db); show(); }
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !db) return;
+  db = await load();
+  if ('oar'.includes(tab)) show();
+});
 if (prompt('Admin password') === PASSWORD) load().then(d => { db = d; show(); });
 else app.textContent = 'Wrong password. Reload to try again.';
 </script></body></html>
