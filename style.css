@@ -44,3 +44,16 @@ dialog::backdrop{background:#0009}
 .cat>a img,.cat>a video{transition:transform .5s}.cat>a:hover img,.cat>a:hover video{transform:rotateY(180deg)}
 dialog[open]{animation:pop .35s ease-out}
 @keyframes pop{from{opacity:0;transform:perspective(600px) rotateX(-30deg) scale(.85)}}
+header{background:linear-gradient(120deg,var(--main),#13a88c,var(--main));background-size:250% 100%;animation:flow 8s ease infinite}
+header b{animation:flip 5s ease-in-out infinite;display:inline-block}
+@keyframes flow{50%{background-position:100% 0}}
+@keyframes flip{0%,75%{transform:none}100%{transform:perspective(300px) rotateY(360deg)}}
+.notice a.on img{animation:zoom 4s ease-out both}
+@keyframes zoom{from{transform:scale(1.18)}}
+h2::after{content:'';display:block;width:48px;height:3px;background:var(--hot);border-radius:3px;animation:grow .9s ease-out}
+@keyframes grow{from{width:0}}
+#app:empty::after{content:'AN';display:grid;place-items:center;width:70px;height:70px;margin:30vh auto;border-radius:16px;background:var(--main);color:#fff;font-weight:700;font-size:26px;animation:spin 1.2s linear infinite}
+@keyframes spin{to{transform:perspective(300px) rotateY(360deg)}}
+.bar a{transition:transform .25s}.bar a:active{transform:translateY(-8px) scale(1.2)}
+button,.btn{position:relative;overflow:hidden}
+.ripple{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff8;pointer-events:none}
