@@ -3,6 +3,10 @@
 <title>AN Store Admin</title><link rel="stylesheet" href="style.css"></head><body>
 <header><b>AN Store Admin</b></header>
 <main id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="store.js"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
@@ -29,7 +33,8 @@ function show() {
       `Name: ${u.name}`, `Phone: ${u.phone}`, `Email: ${o.email}`, `Address: ${u.address}, ${u.area}, ${u.city}`,
       `Product: ${o.name}`, `Catalogue: ${c.name || '-'}`, `Description: ${o.desc ?? p.desc ?? '-'}`,
       `Regular price: ৳${o.listPrice ?? p.price ?? o.price}`, `Offer: ${o.offer ?? p.offer ?? 0}%`, `Sale price: ৳${o.price}`,
-      `Delivery charge (once per checkout, not per product): ৳${o.fee}`
+      `Delivery charge (once per checkout, not per product): ৳${o.fee}`,
+      p.price && o.price !== price(p) ? 'WARNING: price differs from the current product price' : ''
     ].join('\n');
     return `<div class="box"><b>${stage}</b>${p.files ? `<div style="max-width:90px">${media(p.files[0])}</div>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders here.</p>');
@@ -38,7 +43,7 @@ function show() {
     return `<details class="box"><summary>${esc(p.name)} (${l.length})</summary>${l.map(r => `<p>${esc(r.name)}, ${r.stars}★: ${esc(r.text)} <button onclick="removeReview('${r.id}')">Remove</button></p>`).join('') || '<p>No reviews.</p>'}</details>`;
   }).join('') || '<p>No products yet.</p>');
   else if (tab === 'a') html += '<h2>Accounts</h2>' + (db.users.map(u => `<details class="box"><summary>${esc(u.name)} (${esc(u.email)})</summary>
-Phone: ${esc(u.phone)}<br>Password: ${esc(u.password || 'Not set')}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}</details>`).join('') || '<p>No accounts yet.</p>');
+Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}</details>`).join('') || '<p>No accounts yet.</p>');
   else {
     const [title, key, fields, view] = TABS[tab], x = db[key].find(i => i.id === editing) || {};
     html += `<h2>${title}</h2><form class="box" onsubmit="event.preventDefault();put(this)">${fields(x)}<button>${editing ? 'Save' : 'Add'}</button></form>` +
@@ -83,7 +88,9 @@ document.addEventListener('visibilitychange', async () => {
   db = await load();
   if ('oar'.includes(tab)) show();
 });
-adminPassword = prompt('Admin password') || '';
-if (adminPassword) load().then(d => { db = d; show(); }).catch(e => app.textContent = e.message + '. Reload to try again.');
-else app.textContent = 'Password required. Reload to try again.';
+isAdmin = true;
+const email = prompt('Admin email'), pass = email && prompt('Admin password');
+if (pass) auth.signInWithEmailAndPassword(email, pass).then(load).then(d => { db = d; show(); })
+  .catch(e => app.textContent = e.message + ' Reload to try again.');
+else app.textContent = 'Login required. Reload to try again.';
 </script></body></html>
