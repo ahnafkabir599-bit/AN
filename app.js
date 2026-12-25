@@ -36,14 +36,17 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
     return p ? `<div class="slide">${p.files.map(f => `<div class="card" style="width:260px">${media(f)}</div>`).join('')}</div>
 <h2>${esc(p.name)}</h2><p><b>৳${price(p)}</b></p><p>${esc(p.desc)}</p><button onclick="add('${p.id}')">Add to cart</button>` : 'Product not found';
   },
-  login: () => `<h2>Log in</h2><form onsubmit="event.preventDefault();localStorage.email=this.e.value.trim().toLowerCase();location.hash=me()?'home':'register'">
-<input name="e" type="email" placeholder="Email" required><button>Log in</button></form>`,
+  login: () => `<h2>Log in</h2><form onsubmit="event.preventDefault();login(this)">
+<input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Log in</button></form>
+<p><a class="btn" href="#register">Create account</a> <a class="btn" href="#contact">Forgot password</a></p>`,
+  contact: () => `<h2>Contact Us</h2><p>Forgot your password? Send us a message with your registered email and phone number.</p>
+${db.contacts.map(c => `<a class="btn" target="_blank" rel="noopener" href="${link(c)}">${esc(c.type)}</a> `).join('') || '<p>No contact options added yet.</p>'}`,
   register: () => form('Register', {email: localStorage.email}),
   edit: () => need() ? form('Edit profile', me()) : '',
   profile: () => {
     if (!need()) return '';
     const u = me();
-    return `<h2>Profile <a href="#edit" aria-label="Edit profile">✏️</a></h2><div class="box">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.email)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div>`;
+    return `<h2>Profile <a href="#edit" aria-label="Edit profile">✏️</a></h2><div class="box">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.email)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div><button onclick="logout()">Log out</button>`;
   },
   cart: () => {
     if (!need()) return '';
@@ -69,9 +72,24 @@ ${l.map(p => `<div class="box">${esc(p.name)} ৳${price(p)}</div>`).join('')}
 ${(t[tab] || []).map(o => `<div class="box"><a href="#product/${o.pid}">${esc(o.name)}</a> ৳${o.price}</div>`).join('')}`;
   }
 };
+function login(el) {
+  const email = el.email.value.trim().toLowerCase(), pass = el.password.value;
+  const u = db.users.find(x => x.email === email);
+  if (u && u.password && u.password !== pass) return alert('Wrong password');
+  if (u && !u.password) { u.password = pass; save(db); } // account made before passwords existed
+  localStorage.email = email;
+  location.hash = u ? 'home' : 'register';
+}
+function logout() { localStorage.removeItem('email'); location.hash = 'login'; }
+function link(c) {
+  const v = c.value.trim(), id = encodeURIComponent(v.replace(/^@/, ''));
+  if (c.type === 'WhatsApp') return 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '880');
+  if (c.type === 'Gmail') return 'mailto:' + encodeURIComponent(v).replace('%40', '@');
+  return {Instagram: 'https://instagram.com/', Facebook: 'https://facebook.com/', Telegram: 'https://t.me/'}[c.type] + id;
+}
 function form(title, u) {
   const f = (n, label) => `<input name="${n}" placeholder="${label}" value="${esc(u[n])}" required>`;
-  return `<h2>${title}</h2><form onsubmit="event.preventDefault();profileSave(this)">${f('name', 'Name')}${f('phone', 'Phone number')}${f('email', 'Email')}
+  return `<h2>${title}</h2><form onsubmit="event.preventDefault();profileSave(this)">${f('name', 'Name')}${f('phone', 'Phone number')}${f('email', 'Email')}<input name="password" type="password" minlength="6" placeholder="Password (at least 6 characters)" value="${esc(u.password)}" required>
 <select name="city" required><option value="">City (district)</option>${DIST.map(d => `<option ${d === u.city ? 'selected' : ''}>${d}</option>`).join('')}</select>${f('area', 'Area (thana / upazila)')}
 <textarea name="address" placeholder="Full address" required oninput="const w=this.value.split(/\\s+/);if(w.length>100)this.value=w.slice(0,100).join(' ');this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(u.address)}</textarea><button>Done</button></form>`;
 }
