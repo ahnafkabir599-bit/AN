@@ -33,4 +33,14 @@ s{color:var(--mute);font-size:13px}
 .box{background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
 h2{margin:16px 0 8px;font-size:18px}
 footer{text-align:center;color:var(--mute);padding:24px}
+dialog{margin:auto;width:min(92vw,360px);background:var(--card);color:var(--ink);border:0;border-radius:14px;padding:16px}
+dialog::backdrop{background:#0009}
+.star{background:none;color:var(--hot);font-size:30px;padding:0 4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.menu>*{opacity:0;transform:translateX(-30px) rotateY(40deg);transition:.35s}
+.menu.open>*{opacity:1;transform:none}
+.menu.open>:nth-child(2){transition-delay:.05s}.menu.open>:nth-child(3){transition-delay:.1s}.menu.open>:nth-child(4){transition-delay:.15s}.menu.open>:nth-child(n+5){transition-delay:.2s}
+.btn{display:inline-block;text-decoration:none}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.94)}
+.cat>a img,.cat>a video{transition:transform .5s}.cat>a:hover img,.cat>a:hover video{transform:rotateY(180deg)}
+dialog[open]{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:perspective(600px) rotateX(-30deg) scale(.85)}}
