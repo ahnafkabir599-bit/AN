@@ -5,7 +5,7 @@
 <main id="app"></main>
 <script src="store.js"></script>
 <script>
-const PASSWORD = '1122'; // <-- ekhane nijer password din
+const PASSWORD = '1234'; // <-- set your own password here
 let db, tab = 'n', editing = null;
 const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
 const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
@@ -14,16 +14,19 @@ const TABS = {
   n: ['N Board', 'notices', x => file('file') + cats(x.cat), x => media(x.file)],
   t: ['Notice', 'ticker', x => inp('text', 'Notice text', x.text), x => esc(x.text)],
   c: ['Catalogue', 'cats', x => inp('name', 'Catalogue name', x.name) + file('img'), x => media(x.img) + esc(x.name)],
-  p: ['Products', 'products', x => inp('name', 'Product name', x.name) + `<textarea name="desc" placeholder="Description">${esc(x.desc)}</textarea>` + file('files') + cats(x.cat) + inp('price', 'Price', x.price, 'number') + inp('offer', 'Offer %', x.offer, 'number'), x => media(x.files[0]) + esc(x.name) + ' ৳' + price(x)]
+  p: ['Products', 'products', x => inp('name', 'Product name', x.name) + `<textarea name="desc" placeholder="Description">${esc(x.desc)}</textarea>` + file('files') + cats(x.cat) + inp('price', 'Price', x.price, 'number') + inp('offer', 'Offer %', x.offer, 'number'), x => media(x.files[0]) + esc(x.name) + ' ৳' + price(x)],
+  k: ['Contacts', 'contacts', x => `<select name="type">${['WhatsApp', 'Instagram', 'Facebook', 'Telegram', 'Gmail'].map(t => `<option ${t === x.type ? 'selected' : ''}>${t}</option>`).join('')}</select>` + inp('value', 'Number, username or email', x.value), x => esc(x.type + ': ' + x.value)]
 };
 function show() {
-  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button>`;
+  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button>`;
   if (tab === 'o') html += db.orders.map(o => {
     const u = db.users.find(u => u.email === o.email) || {};
     const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
     const info = `${u.name}\n${u.phone}\n${u.address}, ${u.area}, ${u.city}\n${o.name} ৳${o.price} + delivery ৳${o.fee}`;
     return `<div class="box"><b>${stage}</b><pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders yet.</p>';
+  else if (tab === 'a') html += '<h2>Accounts</h2>' + (db.users.map(u => `<details class="box"><summary>${esc(u.name)} (${esc(u.email)})</summary>
+Phone: ${esc(u.phone)}<br>Password: ${esc(u.password || 'Not set')}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}</details>`).join('') || '<p>No accounts yet.</p>');
   else {
     const [title, key, fields, view] = TABS[tab], x = db[key].find(i => i.id === editing) || {};
     html += `<h2>${title}</h2><form class="box" onsubmit="event.preventDefault();put(this)">${fields(x)}<button>${editing ? 'Save' : 'Add'}</button></form>` +
@@ -40,7 +43,7 @@ async function put(el) {
       x[i.name] = i.name === 'files' ? all : all[0];
     }
   }
-  if ((tab === 'n' && !x.file) || (tab === 'p' && (!x.files || !x.name || !x.price)) || (tab === 'c' && !x.name) || (tab === 't' && !x.text)) return alert('Please fill in all fields');
+  if ((tab === 'n' && !x.file) || (tab === 'p' && (!x.files || !x.name || !x.price)) || (tab === 'c' && !x.name) || (tab === 't' && !x.text) || (tab === 'k' && !x.value)) return alert('Please fill in all fields');
   old ? Object.assign(old, x) : db[key].push(x);
   editing = null; await save(db); show();
 }
