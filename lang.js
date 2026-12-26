@@ -1,11 +1,11 @@
-// English is the default. Product names, "AN Store" and profile details are never translated.
+// English is the default. Product names, "AN STORE" and profile details are never translated.
 const BN = localStorage.lang === 'bn';
 const WORDS = {
 'Profile':'প্রোফাইল','Orders':'অর্ডার','Products':'পণ্য','Contact Us':'যোগাযোগ করুন','About Us':'আমাদের সম্পর্কে','Light / Dark':'লাইট / ডার্ক',
 'Home':'হোম','Alerts':'নোটিফিকেশন','Cart':'কার্ট','Add to cart':'কার্টে যোগ করুন','Added to cart':'কার্টে যোগ হয়েছে',
 'Search products':'পণ্য খুঁজুন','Recently uploaded':'সম্প্রতি যোগ করা','All products':'সব পণ্য','Results':'ফলাফল','No products yet.':'এখনও কোনো পণ্য নেই।',
 'Product not found':'পণ্য পাওয়া যায়নি','Your everyday online shop in Bangladesh.':'বাংলাদেশে আপনার প্রতিদিনের অনলাইন দোকান।',
-'AN Store is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.':'AN Store বাংলাদেশে আপনার প্রতিদিনের অনলাইন দোকান। ঢাকার ভেতরে ১–৩ দিনে এবং ঢাকার বাইরে ২–৫ দিনে ডেলিভারি দেওয়া হয়।',
+'AN STORE is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.':'AN STORE বাংলাদেশে আপনার প্রতিদিনের অনলাইন দোকান। ঢাকার ভেতরে ১–৩ দিনে এবং ঢাকার বাইরে ২–৫ দিনে ডেলিভারি দেওয়া হয়।',
 'Reviews':'রিভিউ','No reviews yet.':'এখনও কোনো রিভিউ নেই।','Log in':'লগ ইন','Log out':'লগ আউট','Email':'ইমেইল','Password':'পাসওয়ার্ড','Create account':'অ্যাকাউন্ট খুলুন','Forgot password':'পাসওয়ার্ড ভুলে গেছি',
 'Register':'রেজিস্ট্রেশন','Edit profile':'প্রোফাইল এডিট','Name':'নাম','Phone number':'ফোন নম্বর','City (district)':'জেলা','Area (thana / upazila)':'থানা / উপজেলা','Full address':'পূর্ণ ঠিকানা','Password (at least 6 characters)':'পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)',
 'Done':'সম্পন্ন','Cancel':'বাতিল','Remove':'সরান','Your cart is empty.':'আপনার কার্ট খালি।','Check out':'চেক আউট','Confirm order':'অর্ডার কনফার্ম করুন','✅ Order confirmed':'✅ অর্ডার কনফার্ম হয়েছে',
