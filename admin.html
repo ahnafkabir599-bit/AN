@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AN Store Admin</title><link rel="stylesheet" href="style.css"></head><body>
-<header><b>AN Store Admin</b></header>
+<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=3"></head><body>
+<header><b>AN STORE Admin</b></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js"></script>
-<script src="ui.js"></script>
+<script src="store.js?v=3"></script>
+<script src="ui.js?v=3"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
 const stageOf = o => o.done ? 'D' : Date.now() - o.at < 120000 ? 'P' : 'S';
@@ -52,6 +52,7 @@ Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Addres
       db[key].map(i => `<div class="box row">${i.file || i.img || i.files ? `<span class="thumb">${media(i.file || i.img || i.files[0])}</span>` : ''}<div>${esc(i.name || i.text || (i.type ? i.type + ': ' + i.value : db.cats.find(c => c.id === i.cat)?.name || ''))}${i.price ? ' ৳' + price(i) : ''}</div><button onclick="editing='${i.id}';show()" aria-label="Edit"></button><button onclick="del('${i.id}')" aria-label="Delete"></button></div>`).join('');
   }
   app.innerHTML = html;
+  setWeather(db.weather || 'winter');
 }
 // Unsigned upload: no API secret is used
 async function upload(f) {
