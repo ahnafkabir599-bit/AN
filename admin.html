@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=7"></head><body>
+<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=8"></head><body>
 <header><b>AN STORE Admin</b></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js?v=7"></script>
-<script src="ui.js?v=7"></script>
+<script src="store.js?v=8"></script>
+<script src="ui.js?v=8"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
 const opened = new Set();
@@ -39,14 +39,14 @@ function show() {
       p.price && o.price !== price(p) ? 'WARNING: price differs from the current product price' : ''
     ].join('\n');
     // D Orders: a short list that opens on tap
-    if (stage === 'D') return `<details class="box" ${opened.has(o.id) ? 'open' : ''} ontoggle="this.open?opened.add('${o.id}'):opened.delete('${o.id}')">
-<summary class="row"><span class="thumb">${media(p.files?.[0])}</span><div>${esc(o.name)}<br><small>${esc(u.name)}</small></div><button data-del aria-label="Delete" onclick="event.preventDefault();hideOrder('${o.id}')"></button></summary>
+    if (stage === 'D Orders') return `<details class="box" ${opened.has(o.id) ? 'open' : ''} ontoggle="this.open?opened.add('${o.id}'):opened.delete('${o.id}')">
+<summary class="row">${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<div>${esc(o.name)}<br><small>${esc(u.name)}</small></div><button data-del onclick="event.preventDefault();hideOrder('${o.id}')">Remove</button></summary>
 <pre style="white-space:pre-wrap;text-align:left">${esc(info)}</pre></details>`;
     return `<div class="box"><b>${stage}</b>${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders here.</p>');
   else if (tab === 'w') html += `<h2>Weather: ${esc(db.weather || 'winter')}</h2>` + ['Winter', 'Normal', 'Rainy', 'Lightning', 'Desert'].map(w => `<button onclick="setW('${w.toLowerCase()}')">${w}</button>`).join('');
   else if (tab === 'a') html += '<h2>Accounts</h2>' + (db.users.map(u => `<details class="box"><summary>${esc(u.name)} (${esc(u.email)})</summary>
-Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}</details>`).join('') || '<p>No accounts yet.</p>');
+Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}<br><button data-reset="${esc(u.email)}" onclick="sendReset(this.dataset.reset)">Send password reset email</button></details>`).join('') || '<p>No accounts yet.</p>');
   else {
     const [title, key, fields, view] = TABS[tab], x = db[key].find(i => i.id === editing) || {};
     html += `<h2>${title}</h2><form class="box" onsubmit="event.preventDefault();put(this)">${fields(x)}<button>${editing ? 'Save' : 'Add'}</button></form>` +
@@ -88,8 +88,13 @@ function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1];
 function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db, 'orders'); show(); }
 async function setW(w) { db.weather = w; await save(db, 'weather'); db = await load(); show(); }
 // Removes the order from the admin page only; the customer still sees it
+async function sendReset(email) {
+  if (!confirm('Send a password reset email to ' + email + '?')) return;
+  try { await auth.sendPasswordResetEmail(email); toast('Reset email sent'); }
+  catch (e) { alert(e.message); }
+}
 async function hideOrder(id) {
-  if (!confirm('Delete this order from the admin page?')) return;
+  if (!confirm('Remove this order from the admin page?')) return;
   try { await fs.doc('orders/' + id).update({hidden: true}); db = await load(); show(); }
   catch (e) { alert('Not deleted: ' + e.message); }
 }
