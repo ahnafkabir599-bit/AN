@@ -30,7 +30,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const seen = new IntersectionObserver(list => list.forEach((x, i) => {
     if (!x.isIntersecting) return;
     seen.unobserve(x.target);
-    x.target.animate([{opacity: 0, transform: 'perspective(700px) rotateY(-35deg) translateY(40px)'}, {opacity: 1, transform: 'none'}],
+    x.target.animate([{opacity: 0, transform: 'translateY(28px) scale(.97)'}, {opacity: 1, transform: 'none'}],
       {duration: 400, delay: Math.min(i, 6) * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'});
   }));
   new MutationObserver(() => document.querySelectorAll('#app .card:not([data-fx]), #app .box:not([data-fx]), #app .cat:not([data-fx])')
