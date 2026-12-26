@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=8"></head><body>
+<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=9"></head><body>
 <header><b>AN STORE Admin</b></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js?v=8"></script>
-<script src="ui.js?v=8"></script>
+<script src="store.js?v=9"></script>
+<script src="ui.js?v=9"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
 const opened = new Set();
@@ -26,24 +26,7 @@ const TABS = {
 };
 function show() {
   let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='w';show()">Weather</button>`;
-  if (tab === 'o') html += '<h2>Orders</h2>' + ['P', 'S', 'D'].map(s => `<button onclick="otab='${s}';show()">${s} Orders (${db.orders.filter(o => stageOf(o) === s).length})</button> `).join('') + (db.orders.filter(o => stageOf(o) === otab).map(o => {
-    const u = db.users.find(u => u.email === o.email) || {};
-    const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
-    const p = db.products.find(p => p.id === o.pid) || {}, c = db.cats.find(c => c.id === p.cat) || {};
-    const info = [
-      `Order ID: ${o.id}`, `Order date: ${new Date(o.at).toLocaleString('en-GB')}`,
-      `Name: ${u.name}`, `Phone: ${u.phone}`, `Email: ${o.email}`, `Address: ${u.address}, ${u.area}, ${u.city}`,
-      `Product: ${o.name}`, `Catalogue: ${c.name || '-'}`, `Description: ${o.desc ?? p.desc ?? '-'}`,
-      `Regular price: ৳${o.listPrice ?? p.price ?? o.price}`, `Offer: ${o.offer ?? p.offer ?? 0}%`, `Sale price: ৳${o.price}`,
-      `Delivery charge (once per checkout, not per product): ৳${o.fee}`,
-      p.price && o.price !== price(p) ? 'WARNING: price differs from the current product price' : ''
-    ].join('\n');
-    // D Orders: a short list that opens on tap
-    if (stage === 'D Orders') return `<details class="box" ${opened.has(o.id) ? 'open' : ''} ontoggle="this.open?opened.add('${o.id}'):opened.delete('${o.id}')">
-<summary class="row">${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<div>${esc(o.name)}<br><small>${esc(u.name)}</small></div><button data-del onclick="event.preventDefault();hideOrder('${o.id}')">Remove</button></summary>
-<pre style="white-space:pre-wrap;text-align:left">${esc(info)}</pre></details>`;
-    return `<div class="box"><b>${stage}</b>${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
-  }).join('') || '<p>No orders here.</p>');
+  if (tab === 'o') html += '<h2>Orders</h2>' + ['P', 'S', 'D'].map(s => `<button onclick="otab='${s}';show()">${s} Orders (${checkouts(s).length})</button> `).join('') + (checkouts(otab).map(orderRow).join('') || '<p>No orders here.</p>');
   else if (tab === 'w') html += `<h2>Weather: ${esc(db.weather || 'winter')}</h2>` + ['Winter', 'Normal', 'Rainy', 'Lightning', 'Desert'].map(w => `<button onclick="setW('${w.toLowerCase()}')">${w}</button>`).join('');
   else if (tab === 'a') html += '<h2>Accounts</h2>' + (db.users.map(u => `<details class="box"><summary>${esc(u.name)} (${esc(u.email)})</summary>
 Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}<br><button data-reset="${esc(u.email)}" onclick="sendReset(this.dataset.reset)">Send password reset email</button></details>`).join('') || '<p>No accounts yet.</p>');
@@ -85,18 +68,47 @@ async function put(el) {
   editing = null; await save(db, key); db = await load(); show();
 }
 function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db, k); show(); }
-function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db, 'orders'); show(); }
 async function setW(w) { db.weather = w; await save(db, 'weather'); db = await load(); show(); }
 // Removes the order from the admin page only; the customer still sees it
+// Products ordered by one account at the same time make one entry
+function checkouts(stage) {
+  const list = [];
+  for (const o of db.orders.filter(o => stageOf(o) === stage).sort((a, b) => a.email.localeCompare(b.email) || a.at - b.at)) {
+    const g = list[list.length - 1];
+    if (g && g[0].email === o.email && o.at - g[g.length - 1].at < 2000) g.push(o); else list.push([o]);
+  }
+  return list.sort((a, b) => a[0].at - b[0].at);
+}
+function orderRow(g) {
+  const o = g[0], u = db.users.find(u => u.email === o.email) || {}, p = db.products.find(p => p.id === o.pid) || {};
+  const counts = g.reduce((m, x) => m.set(x.name, (m.get(x.name) || 0) + 1), new Map());
+  const names = [...counts].map(([name, n]) => `${name} ×${n}`);
+  const total = g.reduce((sum, x) => sum + x.price, 0) + o.fee;
+  const wrong = g.some(x => { const q = db.products.find(q => q.id === x.pid); return q && x.price !== price(q); });
+  const info = [`Name: ${u.name}`, `Phone: ${u.phone}`, `Email: ${o.email}`, `Address: ${u.address}, ${u.area}, ${u.city}`, '', 'Products:', ...names, '', `Total: ৳${total}`,
+    ...(wrong ? ['WARNING: a price differs from the current product price'] : [])].join('\n');
+  const ids = g.map(x => x.id).join(',');
+  const button = (label, attrs) => `<button aria-label="${label}" title="${label}" ${attrs}></button>`;
+  const buttons = otab === 'S' ? button('Copy', `data-c="${esc(info)}" onclick="event.preventDefault();navigator.clipboard.writeText(this.dataset.c);toast('Copied')"`) + button('Delivered', `onclick="event.preventDefault();mark('${ids}')"`)
+    : otab === 'D' ? button('Remove', `data-del onclick="event.preventDefault();hideOrder('${ids}')"`) : '';
+  return `<details class="box" ${opened.has(o.id) ? 'open' : ''} ontoggle="this.open?opened.add('${o.id}'):opened.delete('${o.id}')">
+<summary class="row">${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<div>${esc(u.name)}<br><small>${esc(names.join(', '))}</small><br><b>৳${total}</b></div>${buttons}</summary>
+<pre style="white-space:pre-wrap;text-align:left">${esc(info)}</pre></details>`;
+}
+async function updateOrders(ids, change) {
+  try {
+    const batch = fs.batch();
+    ids.split(',').forEach(id => batch.update(fs.doc('orders/' + id), change));
+    await batch.commit();
+    db = await load(); show();
+  } catch (e) { alert('Not saved: ' + e.message); }
+}
+function mark(ids) { if (confirm('Mark as delivered?')) updateOrders(ids, {done: true, doneAt: Date.now()}); }
+function hideOrder(ids) { if (confirm('Remove this order from the admin page?')) updateOrders(ids, {hidden: true}); }
 async function sendReset(email) {
   if (!confirm('Send a password reset email to ' + email + '?')) return;
   try { await auth.sendPasswordResetEmail(email); toast('Reset email sent'); }
   catch (e) { alert(e.message); }
-}
-async function hideOrder(id) {
-  if (!confirm('Remove this order from the admin page?')) return;
-  try { await fs.doc('orders/' + id).update({hidden: true}); db = await load(); show(); }
-  catch (e) { alert('Not deleted: ' + e.message); }
 }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !db) return;
