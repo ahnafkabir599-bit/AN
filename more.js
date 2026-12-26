@@ -37,14 +37,14 @@ function askCancel(ids) {
 }
 
 // Big total on check out, delivery details after confirming
-let last;
+let lastOrder;
 const baseOrder = order, baseCheckout = pages.checkout, baseDone = pages.done, baseHome = pages.home;
-order = fee => { last = {u: me(), list: grouped(items()), fee}; baseOrder(fee); };
+order = fee => { lastOrder = {u: me(), list: grouped(items()), fee}; baseOrder(fee); };
 pages.checkout = () => baseCheckout().replace('<br><b><span>Total</span>', '<br><b class="total"><span>Total</span>');
 pages.done = () => {
   const head = baseDone();
-  if (!last) return head;
-  const {u, list, fee} = last, sum = list.reduce((a, [p, n]) => a + price(p) * n, 0);
+  if (!lastOrder) return head;
+  const {u, list, fee} = lastOrder, sum = list.reduce((a, [p, n]) => a + price(p) * n, 0);
   return `${head}<h2>Delivery details</h2><div class="box" translate="no">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div>
 <div class="box">${list.map(([p, n]) => `<span translate="no">${esc(p.name)} ×${n}</span>`).join('<br>')}<br><span>Delivery</span> ৳${fee} (${fee === 80 ? '1–3' : '2–5'} <span>days</span>)<b class="total"><span>Total</span> ৳${sum + fee}</b></div>`;
 };
