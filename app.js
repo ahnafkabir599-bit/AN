@@ -35,7 +35,7 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
   product: id => {
     const p = db.products.find(x => x.id === id);
     return p ? `<div class="detail"><div class="slide">${p.files.map(f => `<div class="shot" onclick="zoom(this)">${media(f)}</div>`).join('')}</div>
-<div class="info"><h2 translate="no">${esc(p.name)}</h2><p><b>৳${price(p)}</b> ${p.offer > 0 ? `<s>৳${p.price}</s>` : ''}</p><p>${esc(p.desc)}</p><button onclick="add('${p.id}')">Add to cart</button><h2>Reviews</h2>${reviews(p.id)}</div></div>` : 'Product not found';
+<div class="info"><h2 translate="no">${esc(p.name)}</h2><p><b>৳${price(p)}</b> ${p.offer > 0 ? `<s>৳${p.price}</s>` : ''}</p><p>${esc(p.desc)}</p><button onclick="add('${p.id}')">Add to cart</button></div></div>` : 'Product not found';
   },
   login: () => `<h2>Log in</h2><form onsubmit="event.preventDefault();login(this)">
 <input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Log in</button></form>
@@ -74,28 +74,12 @@ ${l.map(p => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.nam
     if (!need()) return '';
     const all = db.orders.filter(o => o.email === me().email);
     const late = o => Date.now() - o.at >= 120000;
-    const tabs = {review: all.filter(o => o.done && !o.reviewed), pending: all.filter(o => !o.done && !late(o)), toship: all.filter(o => !o.done && late(o)), recent: all.filter(o => o.done)};
+    const tabs = {pending: all.filter(o => !o.done && !late(o)), toship: all.filter(o => !o.done && late(o)), recent: all.filter(o => o.done)};
     return `<h2>Orders</h2><p><span>Ordered</span>: ${all.length}, <span>Pending</span>: ${all.filter(o => !o.done).length}, <span>Delivered</span>: ${tabs.recent.length}</p>
-<a class="btn" href="#orders/pending">Pendings</a> <a class="btn" href="#orders/toship">To Ship</a> <a class="btn" href="#orders/review">To Review</a> <a class="btn" href="#orders/recent">Recent Orders</a>
-${(tabs[tab] || []).map(o => `<div class="box row">${thumb(o.pid)}<div translate="no"><a href="#product/${o.pid}">${esc(o.name)}</a><br><b>৳${o.price}</b></div>${tab === 'review' ? ` <button onclick="review('${o.id}')">Write review</button>` : ''}</div>`).join('')}`;
+<a class="btn" href="#orders/pending">Pendings</a> <a class="btn" href="#orders/toship">To Ship</a> <a class="btn" href="#orders/recent">Recent Orders</a>
+${(tabs[tab] || []).map(o => `<div class="box row">${thumb(o.pid)}<div translate="no"><a href="#product/${o.pid}">${esc(o.name)}</a><br><b>৳${o.price}</b></div></div>`).join('')}`;
   }
 };
-const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
-const reviews = pid => db.reviews.filter(r => r.pid === pid).map(r => `<div class="box"><b>${esc(r.name)}</b> ${stars(r.stars)}<br>${esc(r.text)}</div>`).join('') || '<p>No reviews yet.</p>';
-let rating = 0;
-function rate(n) { rating = n; document.querySelectorAll('.star').forEach((b, i) => b.textContent = i < n ? '★' : '☆'); }
-function review(oid) {
-  rating = 0;
-  app.insertAdjacentHTML('beforeend', `<dialog><h2>Your review</h2>${[1, 2, 3, 4, 5].map(n => `<button class="star" onclick="rate(${n})" aria-label="${n} stars">☆</button>`).join('')}
-<textarea placeholder="Write your review" required></textarea><button onclick="sendReview('${oid}')">Done</button> <button onclick="this.closest('dialog').remove()">Cancel</button></dialog>`);
-  app.lastElementChild.showModal();
-}
-function sendReview(oid) {
-  const text = app.querySelector('dialog textarea').value.trim(), o = db.orders.find(x => x.id === oid);
-  if (!rating || !text) return alert(t('Choose stars and write a review'));
-  db.reviews.push({id: oid, pid: o.pid, name: me().name, stars: rating, text});
-  o.reviewed = true; save(db); show();
-}
 async function login(el) {
   try {
     await auth.signInWithEmailAndPassword(el.email.value.trim(), el.password.value);
@@ -164,7 +148,7 @@ function show() {
     if (s.length) { s[n % s.length].classList.remove('on'); s[++n % s.length].classList.add('on'); }
     app.querySelectorAll('.cat .slide').forEach(r => {
       const end = r.scrollLeft + r.clientWidth >= r.scrollWidth - 5;
-      r.scrollTo({left: end ? 0 : r.scrollLeft + 170, behavior: 'smooth'});
+      r.scrollTo({left: end ? 0 : r.scrollLeft + 130, behavior: 'smooth'});
     });
   }, 3800);
 }
