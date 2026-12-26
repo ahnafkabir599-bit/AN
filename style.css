@@ -126,3 +126,48 @@ summary.row button{flex:none}
 body{padding-bottom:84px}
 summary.row{list-style:none;cursor:pointer}
 body[data-weather=winter] header.logo b{text-shadow:1px 1px 0 #0007,2px 2px 0 #0005,3px 3px 0 #0003,0 8px 12px #0004}
+
+/* Desktop mode: nothing may stretch the page sideways */
+html,body{overflow-x:clip}main{width:100%}img[src=""]{visibility:hidden}
+.cat>a{font-size:0}.ticker{width:92%;margin:0 auto;padding:3px 0;font-size:14px}
+b.total{display:block;font-size:30px;color:var(--main);margin-top:8px}
+#app .box.row{cursor:pointer}
+.searchbox{position:relative}#sug{background:var(--card);border-radius:14px;box-shadow:0 8px 20px #0002;text-align:left}#sug:not(:empty){padding:6px 12px;margin-bottom:8px}
+#sug>div{display:flex;align-items:center}#sug span{flex:1;padding:8px 0;cursor:pointer}#sug button{padding:6px}#sug .ic{margin:0}
+/* Night theme */
+body.dark header.logo b i,body.dark .bar a{color:#fff}
+/* Blurred weather glow behind every page */
+body::before{content:'';position:fixed;inset:-20%;z-index:-1;filter:blur(40px);pointer-events:none;background:radial-gradient(circle at 20% 30%,var(--w1,#0000) 0 12%,#0000 30%),radial-gradient(circle at 80% 65%,var(--w2,#0000) 0 14%,#0000 34%);animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(6%,8%) scale(1.1)}}
+body[data-weather=winter]{--w1:#8cc4f399;--w2:#c9e2ff99}body[data-weather=rainy]{--w1:#5b7b9977;--w2:#7fa8c977}body[data-weather=lightning]{--w1:#6a5ee077;--w2:#2f357a77}body[data-weather=desert]{--w1:#ffb94a88;--w2:#e0883a66}body[data-weather=normal]{--w1:#e8c77a55;--w2:#13a88c33}
+/* Weather touches on buttons */
+body[data-weather=winter] :is(button,.btn){box-shadow:inset 0 4px 3px -1px #fffc}
+body[data-weather=rainy] :is(button,.btn){background-image:linear-gradient(115deg,#0000 35%,#bfe0ff55 50%,#0000 65%);background-size:300% 100%;animation:sheen 3.5s linear infinite}
+body[data-weather=desert] :is(button,.btn){background-image:linear-gradient(#0000 55%,#ffb33e66)}
+body[data-weather=lightning] :is(button,.btn){animation:zap 6s infinite}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes zap{0%,7%,100%{box-shadow:0 0 0 #0000}3%{box-shadow:0 0 14px 2px #aab4ff}}
+/* Loading icons */
+#app:empty::after{width:120px;height:120px;animation:float2 2.4s ease-in-out infinite}
+@keyframes float2{50%{transform:translateY(-10px)}}
+body[data-weather=winter] #app:empty::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cg%20stroke%3D%27%234a9be0%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%3E%3Cg%20transform%3D%27rotate%280%2050%2050%29%27%3E%3Cpath%20d%3D%27M50%2050V8M50%2022l-9-9M50%2022l9-9M50%2036l-7-7M50%2036l7-7%27/%3E%3C/g%3E%3Cg%20transform%3D%27rotate%2860%2050%2050%29%27%3E%3Cpath%20d%3D%27M50%2050V8M50%2022l-9-9M50%2022l9-9M50%2036l-7-7M50%2036l7-7%27/%3E%3C/g%3E%3Cg%20transform%3D%27rotate%28120%2050%2050%29%27%3E%3Cpath%20d%3D%27M50%2050V8M50%2022l-9-9M50%2022l9-9M50%2036l-7-7M50%2036l7-7%27/%3E%3C/g%3E%3Cg%20transform%3D%27rotate%28180%2050%2050%29%27%3E%3Cpath%20d%3D%27M50%2050V8M50%2022l-9-9M50%2022l9-9M50%2036l-7-7M50%2036l7-7%27/%3E%3C/g%3E%3Cg%20transform%3D%27rotate%28240%2050%2050%29%27%3E%3Cpath%20d%3D%27M50%2050V8M50%2022l-9-9M50%2022l9-9M50%2036l-7-7M50%2036l7-7%27/%3E%3C/g%3E%3Cg%20transform%3D%27rotate%28300%2050%2050%29%27%3E%3Cpath%20d%3D%27M50%2050V8M50%2022l-9-9M50%2022l9-9M50%2036l-7-7M50%2036l7-7%27/%3E%3C/g%3E%3C/g%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%277%27%20fill%3D%27%23cfe8ff%27/%3E%3C/svg%3E")}
+body[data-weather=rainy] #app:empty::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27c%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23c3d2df%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%235f7a93%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%27url%28%23c%29%27%20d%3D%27M27%2062a17%2017%200%20010-34%2023%2023%200%200143-4%2019%2019%200%20012%2038z%27/%3E%3Cpath%20stroke%3D%27%233f8fd8%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20d%3D%27M36%2068l-4%2010%27%3E%3CanimateTransform%20attributeName%3D%27transform%27%20type%3D%27translate%27%20values%3D%273%20-4%3B-4%2014%27%20dur%3D%271.1s%27%20begin%3D%270s%27%20repeatCount%3D%27indefinite%27/%3E%3Canimate%20attributeName%3D%27opacity%27%20values%3D%270%3B1%3B0%27%20dur%3D%271.1s%27%20begin%3D%270s%27%20repeatCount%3D%27indefinite%27/%3E%3C/path%3E%3Cpath%20stroke%3D%27%233f8fd8%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20d%3D%27M52%2068l-4%2010%27%3E%3CanimateTransform%20attributeName%3D%27transform%27%20type%3D%27translate%27%20values%3D%273%20-4%3B-4%2014%27%20dur%3D%271.1s%27%20begin%3D%270.35s%27%20repeatCount%3D%27indefinite%27/%3E%3Canimate%20attributeName%3D%27opacity%27%20values%3D%270%3B1%3B0%27%20dur%3D%271.1s%27%20begin%3D%270.35s%27%20repeatCount%3D%27indefinite%27/%3E%3C/path%3E%3Cpath%20stroke%3D%27%233f8fd8%27%20stroke-width%3D%275%27%20stroke-linecap%3D%27round%27%20d%3D%27M68%2068l-4%2010%27%3E%3CanimateTransform%20attributeName%3D%27transform%27%20type%3D%27translate%27%20values%3D%273%20-4%3B-4%2014%27%20dur%3D%271.1s%27%20begin%3D%270.7s%27%20repeatCount%3D%27indefinite%27/%3E%3Canimate%20attributeName%3D%27opacity%27%20values%3D%270%3B1%3B0%27%20dur%3D%271.1s%27%20begin%3D%270.7s%27%20repeatCount%3D%27indefinite%27/%3E%3C/path%3E%3C/svg%3E")}
+body[data-weather=lightning] #app:empty::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27c%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%237c7fa8%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%232b2d52%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%27url%28%23c%29%27%20d%3D%27M27%2062a17%2017%200%20010-34%2023%2023%200%200143-4%2019%2019%200%20012%2038z%27/%3E%3Cpath%20fill%3D%27%23ffd83d%27%20stroke%3D%27%23f29d00%27%20stroke-width%3D%271.5%27%20d%3D%27M52%2048L36%2074h13l-5%2022%2024-32H54l7-16z%27%3E%3Canimate%20attributeName%3D%27opacity%27%20values%3D%271%3B1%3B.25%3B1%3B.4%3B1%27%20dur%3D%271.8s%27%20repeatCount%3D%27indefinite%27/%3E%3C/path%3E%3C/svg%3E")}
+body[data-weather=desert] #app:empty::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27s%27%3E%3Cstop%20stop-color%3D%27%23fff7c2%27/%3E%3Cstop%20offset%3D%27.6%27%20stop-color%3D%27%23ffbe2e%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23f08a00%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2732%27%20fill%3D%27%23ffb52e%27%20opacity%3D%27.3%27%3E%3Canimate%20attributeName%3D%27r%27%20values%3D%2730%3B46%3B30%27%20dur%3D%272.6s%27%20repeatCount%3D%27indefinite%27/%3E%3C/circle%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%2750%27%20r%3D%2725%27%20fill%3D%27url%28%23s%29%27/%3E%3C/svg%3E")}
+body[data-weather=normal] #app:empty::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20stop-color%3D%27%23f0d38a%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a9781f%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill%3D%27none%27%20stroke%3D%27%238a6318%27%20stroke-width%3D%275%27%20d%3D%27M36%2036v-7a14%2014%200%200128%200v7%27/%3E%3Cpath%20fill%3D%27url%28%23g%29%27%20d%3D%27M22%2034h56l-5%2056H27z%27/%3E%3C/svg%3E")}
+/* Frosted glass look that follows the weather */
+body{--btn:#0b6e5f;--glass:#ffffffa6}
+body.dark{--glass:#12201ebf}
+body[data-weather=winter]{--btn:#1d5f96;--w1:#7fbcf0;--w2:#b9dcff}
+body[data-weather=rainy]{--btn:#2f536f;--w1:#56799a;--w2:#8fb3d1}
+body[data-weather=lightning]{--btn:#3d3790;--w1:#7468ee;--w2:#3b438f}
+body[data-weather=desert]{--btn:#8f520c;--w1:#ffbd52;--w2:#e58f45}
+body[data-weather=normal]{--w1:#edcf86;--w2:#5cc4b0}
+body::before{filter:blur(75px);background:radial-gradient(circle at 18% 22%,var(--w1) 0 16%,#0000 40%),radial-gradient(circle at 82% 55%,var(--w2) 0 18%,#0000 42%),radial-gradient(circle at 35% 88%,var(--w1) 0 14%,#0000 38%)}
+.sky{z-index:-1!important}
+.card,.box,.cat,footer,input,select,textarea,#sug,dialog:not(.zoom){background-color:var(--glass);border:1px solid #ffffff80}
+.box,.cat,footer,input,#sug,.menu,dialog:not(.zoom){-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+.menu{background:var(--glass)}
+body.dark :is(.card,.box,.cat,footer,input,select,textarea){border-color:#ffffff1f}
+body[data-weather] :is(button,.btn):not(header button){background-color:var(--btn);color:#fff;font-weight:700;border:1px solid #ffffffb3;text-shadow:0 1px 2px #0006}
+body[data-weather=desert] :is(button,.btn){background-image:none}
