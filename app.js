@@ -29,7 +29,7 @@ ${marquee(db.ticker.map(t => `<span>${esc(t.text)}</span>`).join(''), db.ticker.
 <h2>Recently uploaded</h2>${marquee(recent().map(card).join(''), recent().length)}
 ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id}">${media(c.img)}${esc(c.name)}</a>
 <div class="slide">${db.products.filter(p => p.cat === c.id).map(card).join('')}</div></div>`).join('')}
-<footer><b>AN Store</b><p>Your everyday online shop in Bangladesh.</p><a class="btn" href="#about">About Us</a> <a class="btn" href="#contact">Contact Us</a></footer>`,
+<footer><b>AN STORE</b><p>Your everyday online shop in Bangladesh.</p><a class="btn" href="#about">About Us</a> <a class="btn" href="#contact">Contact Us</a></footer>`,
   products: () => `<h2>All products</h2>${grid(db.products)}`,
   cat: id => grid(db.products.filter(p => p.cat === id)),
   search: q => `<h2>Results</h2>${grid(db.products.filter(p => p.name.toLowerCase().includes(decodeURIComponent(q).toLowerCase())))}<h2>Recently uploaded</h2>${grid(recent())}`,
@@ -47,7 +47,7 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
     localStorage['seen' + me().email] = Date.now();
     return `<h2>Notifications</h2>${l.map(a => `<div class="box"><b>${a.text}</b><br><span translate="no">${esc(a.name)}</span><br><small>${new Date(a.at).toLocaleString(BN ? 'bn-BD' : 'en-GB')}</small></div>`).join('') || '<p>No notifications yet.</p>'}`;
   },
-  about: () => `<h2>About Us</h2><p>AN Store is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.</p>`,
+  about: () => `<h2>About Us</h2><p>AN STORE is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.</p>`,
   contact: () => `<h2>Contact Us</h2><button onclick="resetPassword()">Send password reset email</button><p>Forgot your password? Send us a message with your registered email and phone number.</p>
 ${db.contacts.map(c => `<a class="btn" target="_blank" rel="noopener" href="${link(c)}">${esc(c.type)}</a> `).join('') || '<p>No contact options added yet.</p>'}`,
   register: () => form('Register', {email: sessionStorage.pending}),
