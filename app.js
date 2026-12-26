@@ -23,8 +23,7 @@ function add(id) {
 const pages = {
   home: () => `<input type="search" placeholder="Search products" list="names" onchange="location.hash='search/'+encodeURIComponent(this.value)">
 <datalist id="names">${db.products.map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
-<div class="chips">${db.cats.map(c => `<a href="#cat/${c.id}">${media(c.img)}<div>${esc(c.name)}</div></a>`).join('')}</div>
-<div class="notice">${db.notices.map((n, i) => `<a class="${i ? '' : 'on'}" href="#cat/${n.cat}">${media(n.file)}</a>`).join('')}</div>
+<div class="notice">${db.notices.map((n, i) => `<a class="${i ? '' : 'on'}" ${n.cat ? `href="#cat/${n.cat}"` : ''}>${media(n.file)}</a>`).join('')}</div>
 ${marquee(db.ticker.map(t => `<span>${esc(t.text)}</span>`).join(''), db.ticker.length, 'ticker')}
 <h2>Recently uploaded</h2>${marquee(recent().map(card).join(''), recent().length)}
 ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id}">${media(c.img)}${esc(c.name)}</a>
@@ -155,6 +154,8 @@ function show() {
   clearInterval(timer);
   app.innerHTML = (pages[page] || pages.home)(arg);
   badge();
+  // Ticker moves at a steady 30 pixels per second, however long the text is
+  app.querySelectorAll('.ticker .track').forEach(r => r.style.animationDuration = r.scrollWidth / 60 + 's');
   setWeather(db.weather || 'winter');
   if (BN) document.getElementById('langBtn').textContent = 'English';
   let n = 0;
@@ -165,7 +166,7 @@ function show() {
       const end = r.scrollLeft + r.clientWidth >= r.scrollWidth - 5;
       r.scrollTo({left: end ? 0 : r.scrollLeft + 170, behavior: 'smooth'});
     });
-  }, 3000);
+  }, 3800);
 }
 const offline = () => { app.textContent = 'Cannot reach the store server. Please try again later.'; };
 // Show saved data at once, then check for newer data in the background
