@@ -1,31 +1,30 @@
 // Data and login: Firebase. Images and videos: Cloudinary.
-let isAdmin = false, queue = Promise.resolve(), known = new Set();
+let isAdmin = false, queue = Promise.resolve(), known = new Set(), ver = 0;
 const isAdminPage = location.pathname.endsWith('admin.html');
 // The admin page uses its own app so its login does not mix with the customer login
 const fire = firebase.initializeApp(firebaseConfig, isAdminPage ? 'admin' : '[DEFAULT]');
 const auth = fire.auth(), fs = fire.firestore();
 const ready = new Promise(ok => { const stop = auth.onAuthStateChanged(() => { stop(); ok(); }); });
-const CONTENT = ['notices', 'ticker', 'cats', 'products', 'contacts'];
+const CONTENT = ['weather', 'notices', 'ticker', 'cats', 'products', 'contacts'];
 const list = async q => (await q.get()).docs.map(d => ({...d.data(), id: d.id}));
 
 async function load() {
   await queue;
   await ready;
   const db = {notices: [], ticker: [], cats: [], products: [], contacts: [], users: [], orders: []};
-  (await fs.collection('store').get()).forEach(d => db[d.id] = d.data().items);
-  db.reviews = await list(fs.collection('reviews'));
   const user = auth.currentUser;
-  if (isAdmin) {
-    db.users = await list(fs.collection('users'));
-    db.orders = await list(fs.collection('orders'));
-  } else if (user) {
-    const doc = await fs.doc('users/' + user.uid).get();
-    if (doc.exists) db.users = [doc.data()];
-    db.orders = await list(fs.collection('orders').where('uid', '==', user.uid));
-  }
+  const mine = user && !isAdmin;
+  const [content, reviews, users, orders] = await Promise.all([
+    fs.collection('store').get(),
+    list(fs.collection('reviews')),
+    isAdmin ? list(fs.collection('users')) : mine ? fs.doc('users/' + user.uid).get().then(d => d.exists ? [d.data()] : []) : [],
+    isAdmin ? list(fs.collection('orders')) : mine ? list(fs.collection('orders').where('uid', '==', user.uid)) : []
+  ]);
+  content.forEach(d => db[d.id] = d.data().items);
+  Object.assign(db, {reviews, users, orders});
   if (!isAdmin) user ? localStorage.email = user.email : localStorage.removeItem('email');
   db.orders.sort((a, b) => a.at - b.at);
-  known = new Set([...db.orders, ...db.reviews].map(x => x.id));
+  [...db.orders, ...db.reviews].forEach(x => known.add(x.id));
   return db;
 }
 
@@ -57,6 +56,7 @@ async function write(db, key) {
   added.forEach(id => known.add(id));
 }
 function save(db, key) {
+  ver++;
   queue = queue.then(() => write(db, key)).catch(e => alert('Not saved: ' + e.message));
   return queue;
 }
