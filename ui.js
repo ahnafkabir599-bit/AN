@@ -42,9 +42,10 @@ function zoom(el) {
   box.showModal();
 }
 
+document.body.dataset.weather = localStorage.weather || 'normal';
 let weather = 'normal', drops = [], flash = 0, ctx, canvas, finger = null;
 function setWeather(kind) {
-  document.body.dataset.weather = kind; // picks the header banner
+  document.body.dataset.weather = localStorage.weather = kind; // remembered for the next loading screen
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || kind === weather) return;
   weather = kind;
   if (!canvas) {
