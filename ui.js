@@ -133,6 +133,16 @@ function paint(c, kind, t, header) {
     }
   }
 }
+// Night version of every weather for the dark theme
+const dayPaint = paint;
+paint = (c, kind, t, header) => {
+  dayPaint(c, kind, t, header);
+  if (!document.body.classList.contains('dark')) return;
+  const g = c.getContext('2d'), w = c.clientWidth, h = c.clientHeight;
+  g.fillStyle = 'rgba(6,10,34,.6)'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 22; i++) { g.fillStyle = `rgba(255,255,255,${.4 + .4 * Math.sin(t + i)})`; g.fillRect((i * 97.3) % w, (i * 29.7) % (h * .6), 1.5, 1.5); }
+  g.fillStyle = '#f4f0d8'; g.beginPath(); g.arc(w * .86, h * .28, h * .11, 0, 7); g.fill();
+};
 const scenes = [...document.querySelectorAll('header.logo, .bar')].map(host => {
   const c = document.createElement('canvas'); c.className = 'scene'; host.prepend(c); return c;
 });
