@@ -6,6 +6,7 @@ const DIST = 'Bagerhat,Bandarban,Barguna,Barishal,Bhola,Bogura,Brahmanbaria,Chan
 
 const card = p => `<div class="card"><a href="#product/${p.id}">${media(p.files[0])}<div translate="no">${esc(p.name)}</div></a>
 <b>৳${price(p)}</b> ${p.offer ? `<s>৳${p.price}</s>` : ''}<br><button onclick="add('${p.id}')">Add to cart</button></div>`;
+const thumb = id => `<span class="thumb">${media(db.products.find(p => p.id === id)?.files?.[0])}</span>`;
 const grid = l => l.length ? `<div class="grid">${l.map(card).join('')}</div>` : '<p>No products yet.</p>';
 const recent = () => db.products.slice(-20).reverse();
 function marquee(html, n, cls = '') {
@@ -16,12 +17,13 @@ function marquee(html, n, cls = '') {
 function need() { if (me()) return true; location.hash = 'login'; return false; }
 function add(id) {
   if (!need()) return;
-  (me().cart ||= []).push(id); save(db); alert(t('Added to cart'));
+  (me().cart ||= []).push(id); save(db); toast(t('Added to cart'));
 }
 
 const pages = {
   home: () => `<input type="search" placeholder="Search products" list="names" onchange="location.hash='search/'+encodeURIComponent(this.value)">
 <datalist id="names">${db.products.map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>
+<div class="chips">${db.cats.map(c => `<a href="#cat/${c.id}">${media(c.img)}<div>${esc(c.name)}</div></a>`).join('')}</div>
 <div class="notice">${db.notices.map((n, i) => `<a class="${i ? '' : 'on'}" href="#cat/${n.cat}">${media(n.file)}</a>`).join('')}</div>
 ${marquee(db.ticker.map(t => `<span>${esc(t.text)}</span>`).join(''), db.ticker.length, 'ticker')}
 <h2>Recently uploaded</h2>${marquee(recent().map(card).join(''), recent().length)}
@@ -53,22 +55,22 @@ ${db.contacts.map(c => `<a class="btn" target="_blank" rel="noopener" href="${li
   profile: () => {
     if (!need()) return '';
     const u = me();
-    return `<h2>Profile <a href="#edit" aria-label="Edit profile">✏️</a></h2><div class="box" translate="no">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.email)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div><button onclick="logout()">Log out</button>`;
+    return `<h2>Profile <a href="#edit" aria-label="Edit profile"></a></h2><div class="box" translate="no">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.email)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div><button onclick="logout()">Log out</button>`;
   },
   cart: () => {
     if (!need()) return '';
     const l = items();
-    return `<h2>Cart</h2>${l.map((p, i) => `<div class="box">${esc(p.name)} ৳${price(p)} <button onclick="me().cart.splice(${i},1);save(db);show()">Remove</button></div>`).join('') || 'Your cart is empty.'}
+    return `<h2>Cart</h2>${l.map((p, i) => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.name)}<br><b>৳${price(p)}</b></div><button onclick="me().cart.splice(${i},1);save(db);show()">Remove</button></div>`).join('') || 'Your cart is empty.'}
 ${l.length ? '<a class="btn" href="#checkout">Check out</a>' : ''}`;
   },
   checkout: () => {
     if (!need() || !items().length) return 'Your cart is empty.';
     const u = me(), l = items(), sum = l.reduce((a, p) => a + price(p), 0), fee = u.city === 'Dhaka' ? 80 : 130;
     return `<h2>Check out</h2><div class="box" translate="no">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div>
-${l.map(p => `<div class="box">${esc(p.name)} ৳${price(p)}</div>`).join('')}
+${l.map(p => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.name)}</div><b>৳${price(p)}</b></div>`).join('')}
 <div class="box"><span>Products</span> ৳${sum} + <span>Delivery</span> ৳${fee} (${fee === 80 ? '1–3' : '2–5'} <span>days</span>)<br><b><span>Total</span> ৳${sum + fee}</b></div><button onclick="order(${fee})">Confirm order</button>`;
   },
-  done: () => { setTimeout(() => location.hash = 'home', 5000); return '<h2>✅ Order confirmed</h2>'; },
+  done: () => { setTimeout(() => location.hash = 'home', 5000); return '<h2>Order confirmed</h2>'; },
   orders: tab => {
     if (!need()) return '';
     const all = db.orders.filter(o => o.email === me().email);
@@ -76,7 +78,7 @@ ${l.map(p => `<div class="box">${esc(p.name)} ৳${price(p)}</div>`).join('')}
     const tabs = {review: all.filter(o => o.done && !o.reviewed), pending: all.filter(o => !o.done && !late(o)), toship: all.filter(o => !o.done && late(o)), recent: all.filter(o => o.done)};
     return `<h2>Orders</h2><p><span>Ordered</span>: ${all.length}, <span>Pending</span>: ${all.filter(o => !o.done).length}, <span>Delivered</span>: ${tabs.recent.length}</p>
 <a class="btn" href="#orders/pending">Pendings</a> <a class="btn" href="#orders/toship">To Ship</a> <a class="btn" href="#orders/review">To Review</a> <a class="btn" href="#orders/recent">Recent Orders</a>
-${(tabs[tab] || []).map(o => `<div class="box"><a href="#product/${o.pid}">${esc(o.name)}</a> ৳${o.price}${tab === 'review' ? ` <button onclick="review('${o.id}')">Write review</button>` : ''}</div>`).join('')}`;
+${(tabs[tab] || []).map(o => `<div class="box row">${thumb(o.pid)}<div translate="no"><a href="#product/${o.pid}">${esc(o.name)}</a><br><b>৳${o.price}</b></div>${tab === 'review' ? ` <button onclick="review('${o.id}')">Write review</button>` : ''}</div>`).join('')}`;
   }
 };
 const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
@@ -98,10 +100,10 @@ function sendReview(oid) {
 async function login(el) {
   try {
     await auth.signInWithEmailAndPassword(el.email.value.trim(), el.password.value);
-    location.hash = 'home';
+    db = await load(); location.hash = 'home';
   } catch { alert(t('Wrong email or password. New here? Tap Create account.')); }
 }
-async function logout() { await auth.signOut(); localStorage.removeItem('email'); location.hash = 'login'; }
+async function logout() { await auth.signOut(); localStorage.removeItem('email'); db = await load(); location.hash = 'login'; }
 async function resetPassword() {
   const email = prompt(t('Email'));
   if (!email) return;
@@ -127,7 +129,7 @@ async function profileSave(el) {
     if (!user) user = (await auth.createUserWithEmailAndPassword(email.trim(), password)).user;
     else if (password) await user.updatePassword(password);
     await fs.doc('users/' + user.uid).set({...data, email: user.email}, {merge: true});
-    localStorage.email = user.email; location.hash = 'profile';
+    localStorage.email = user.email; db = await load(); location.hash = 'profile';
   } catch (e) { alert(e.message); }
 }
 const items = () => (me().cart || []).map(id => db.products.find(p => p.id === id)).filter(Boolean);
@@ -153,6 +155,7 @@ function show() {
   clearInterval(timer);
   app.innerHTML = (pages[page] || pages.home)(arg);
   badge();
+  setWeather(db.weather || 'winter');
   if (BN) document.getElementById('langBtn').textContent = 'English';
   let n = 0;
   timer = setInterval(() => {
@@ -165,11 +168,15 @@ function show() {
   }, 3000);
 }
 const offline = () => { app.textContent = 'Cannot reach the store server. Please try again later.'; };
-const refresh = async () => { try { db = await load(); } catch { return offline(); } show(); };
-onhashchange = refresh;
-document.addEventListener('visibilitychange', async () => {
-  if (document.hidden) return;
-  try { db = await load(); } catch { return; }
-  if (/^#(orders|product|home|notifications)|^$/.test(location.hash) && !app.querySelector('dialog')) show();
-});
-refresh();
+// Show saved data at once, then check for newer data in the background
+async function sync(force) {
+  const v = ver, old = JSON.stringify(db);
+  let next;
+  try { next = await load(); } catch (e) { console.error(e); if (!db) offline(); return; }
+  if (v !== ver) return;
+  db = next;
+  if (force || (JSON.stringify(db) !== old && !/^#(login|register|edit|done|search)/.test(location.hash) && !app.querySelector('dialog'))) show();
+}
+onhashchange = () => { if (db) show(); sync(); };
+document.addEventListener('visibilitychange', () => document.hidden || sync());
+sync(true);
