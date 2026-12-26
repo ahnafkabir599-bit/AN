@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="store.js"></script>
+<script src="ui.js"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
 const stageOf = o => o.done ? 'D' : Date.now() - o.at < 120000 ? 'P' : 'S';
@@ -23,7 +24,7 @@ const TABS = {
   k: ['Contacts', 'contacts', x => `<select name="type">${['WhatsApp', 'Instagram', 'Facebook', 'Telegram', 'Gmail'].map(t => `<option ${t === x.type ? 'selected' : ''}>${t}</option>`).join('')}</select>` + inp('value', 'Number, username or email', x.value), x => esc(x.type + ': ' + x.value)]
 };
 function show() {
-  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='r';show()">Reviews</button>`;
+  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='r';show()">Reviews</button> <button onclick="tab='w';show()">Weather</button>`;
   if (tab === 'o') html += '<h2>Orders</h2>' + ['P', 'S', 'D'].map(s => `<button onclick="otab='${s}';show()">${s} Orders (${db.orders.filter(o => stageOf(o) === s).length})</button> `).join('') + (db.orders.filter(o => stageOf(o) === otab).map(o => {
     const u = db.users.find(u => u.email === o.email) || {};
     const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
@@ -36,8 +37,9 @@ function show() {
       `Delivery charge (once per checkout, not per product): ৳${o.fee}`,
       p.price && o.price !== price(p) ? 'WARNING: price differs from the current product price' : ''
     ].join('\n');
-    return `<div class="box"><b>${stage}</b>${p.files ? `<div style="max-width:90px">${media(p.files[0])}</div>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
+    return `<div class="box"><b>${stage}</b>${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders here.</p>');
+  else if (tab === 'w') html += `<h2>Weather: ${esc(db.weather || 'winter')}</h2>` + ['Winter', 'Normal', 'Rainy', 'Lightning', 'Desert'].map(w => `<button onclick="setW('${w.toLowerCase()}')">${w}</button>`).join('');
   else if (tab === 'r') html += '<h2>Reviews</h2>' + (db.products.map(p => {
     const l = db.reviews.filter(r => r.pid === p.id);
     return `<details class="box"><summary>${esc(p.name)} (${l.length})</summary>${l.map(r => `<p>${esc(r.name)}, ${r.stars}★: ${esc(r.text)} <button onclick="removeReview('${r.id}')">Remove</button></p>`).join('') || '<p>No reviews.</p>'}</details>`;
@@ -47,7 +49,7 @@ Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Addres
   else {
     const [title, key, fields, view] = TABS[tab], x = db[key].find(i => i.id === editing) || {};
     html += `<h2>${title}</h2><form class="box" onsubmit="event.preventDefault();put(this)">${fields(x)}<button>${editing ? 'Save' : 'Add'}</button></form>` +
-      db[key].map(i => `<div class="box"><div style="max-width:90px">${view(i)}</div><button onclick="editing='${i.id}';show()" aria-label="Edit">✏️</button> <button onclick="del('${i.id}')" aria-label="Delete">🗑️</button></div>`).join('');
+      db[key].map(i => `<div class="box row">${i.file || i.img || i.files ? `<span class="thumb">${media(i.file || i.img || i.files[0])}</span>` : ''}<div>${esc(i.name || i.text || (i.type ? i.type + ': ' + i.value : db.cats.find(c => c.id === i.cat)?.name || ''))}${i.price ? ' ৳' + price(i) : ''}</div><button onclick="editing='${i.id}';show()" aria-label="Edit"></button><button onclick="del('${i.id}')" aria-label="Delete"></button></div>`).join('');
   }
   app.innerHTML = html;
 }
@@ -82,6 +84,7 @@ async function put(el) {
 }
 function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db, k); show(); }
 function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db, 'orders'); show(); }
+async function setW(w) { db.weather = w; await save(db, 'weather'); db = await load(); show(); }
 function removeReview(id) { if (!confirm('Remove this review?')) return; db.reviews = db.reviews.filter(r => r.id !== id); save(db, 'reviews'); show(); }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !db) return;
