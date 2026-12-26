@@ -68,10 +68,10 @@ function draw() {
       if (far < 90 && far > 0) { d.vx += dx / far * 1.5; d.y += dy / far * 6; }
     }
     d.vx *= .92;
-    if (weather === 'desert') { d.x += d.z * 5 + d.vx; d.y += Math.sin(d.x / 40) * .6; ctx.fillStyle = `rgba(190,130,50,${d.z})`; ctx.fillRect(d.x, d.y, d.z * 4, d.z * 2); }
-    else if (rain) { d.x += d.vx - 1; d.y += d.z * 14; ctx.strokeStyle = `rgba(80,140,200,${d.z * .7})`; ctx.lineWidth = d.z * 1.6; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 2, d.y - d.z * 16); ctx.stroke(); }
+    if (weather === 'desert') { d.x += d.z * 2 + d.vx; d.y += Math.sin(d.x / 40) * .6; ctx.fillStyle = `rgba(190,130,50,${d.z})`; ctx.fillRect(d.x, d.y, d.z * 4, d.z * 2); }
+    else if (rain) { d.x += d.vx - .4; d.y += d.z * 6; ctx.strokeStyle = `rgba(80,140,200,${d.z * .7})`; ctx.lineWidth = d.z * 1.6; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 2, d.y - d.z * 16); ctx.stroke(); }
     else {
-      d.x += Math.sin((d.y + d.z * 300) / 50) * d.z * .6 + d.vx; d.y += d.z * 1.4;
+      d.x += Math.sin((d.y + d.z * 300) / 50) * d.z * .25 + d.vx; d.y += d.z * .6;
       const r = d.z * 6;
       ctx.strokeStyle = `rgba(110,170,225,${d.z})`; ctx.lineWidth = d.z * 1.5; ctx.beginPath();
       for (let a = 0; a < 3; a++) { const c = Math.cos(a * Math.PI / 3) * r, s = Math.sin(a * Math.PI / 3) * r; ctx.moveTo(d.x - c, d.y - s); ctx.lineTo(d.x + c, d.y + s); }
@@ -86,3 +86,54 @@ function draw() {
   }
   requestAnimationFrame(draw);
 }
+
+// Animated header and bottom bar scenes, drawn in code (no pictures needed)
+const SKY = {winter: ['#a9cbe8', '#eef6fc'], rainy: ['#4d5a66', '#8c99a3'], lightning: ['#10132b', '#3a3f6b'], desert: ['#9ec9ee', '#fbe3b4'], normal: ['#f7efe2', '#efe3cc']};
+function paint(c, kind, t, header) {
+  const w = c.width = c.clientWidth, h = c.height = c.clientHeight, g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, h);
+  SKY[kind].forEach((color, i) => sky.addColorStop(i, color));
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  const dot = (x, y, r, color) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+  const line = (color, size, points) => { g.strokeStyle = color; g.lineWidth = size; g.beginPath(); points.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+  const hill = (base, height, move, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(0, h); for (let x = 0; x <= w + 8; x += 8) g.lineTo(x, h * base + Math.sin(x / 55 + move) * height); g.lineTo(w, h); g.fill(); };
+  const many = (n, fn) => { for (let i = 0; i < n; i++) fn(i, (i * 97.3) % w, (i * 53.7) % h); };
+  const clouds = color => many(9, i => { const x = (i * w / 7 + t * 7) % (w + 80) - 40; dot(x, 4, 24, color); dot(x + 24, 10, 18, color); });
+  if (kind === 'winter') {
+    hill(.74, 5, 1, '#dcebf7'); hill(.84, 4, 3, '#fff');
+    if (header) [.03, .09, .91, .97].forEach((p, i) => { const x = w * p, s = 14 + i % 2 * 6; for (let k = 0; k < 3; k++) { g.fillStyle = '#2f5a55'; g.beginPath(); g.moveTo(x, h * .8 - s * (2.4 - k * .6)); g.lineTo(x - s * (.5 + k * .2), h * .8 - s * (1.2 - k * .6)); g.lineTo(x + s * (.5 + k * .2), h * .8 - s * (1.2 - k * .6)); g.fill(); } });
+    many(36, (i, x, y) => dot(x + Math.sin(t * .6 + i) * 8, (y + t * (7 + i % 3 * 4)) % h, 1 + i % 3 * .7, '#fff'));
+  } else if (kind === 'desert') {
+    const sun = g.createRadialGradient(w * .84, h * .2, 3, w * .84, h * .2, h * .6 + Math.sin(t) * 4);
+    sun.addColorStop(0, '#fff'); sun.addColorStop(.25, '#ffe27a'); sun.addColorStop(1, '#ffe27a00');
+    g.fillStyle = sun; g.fillRect(0, 0, w, h);
+    hill(.66, 9, 2, '#e3b76b'); hill(.82, 6, 4.5, '#d29c4c');
+    many(30, (i, x, y) => dot((x + t * (18 + i % 4 * 6)) % w, h * .6 + y * .4, .8, '#a8742f'));
+  } else if (kind === 'normal') {
+    many(10, (i, x, y) => dot((x + t * 6) % w, y + Math.sin(t * .7 + i) * 6, 4 + i % 4 * 3, '#c59a4522'));
+  } else {
+    clouds(kind === 'rainy' ? '#6c7883' : '#242849');
+    hill(.86, 2, 0, kind === 'rainy' ? '#56626c' : '#171a2e');
+    many(45, (i, x, y) => { const yy = (y + t * (70 + i % 3 * 15)) % h; line('#cfe4ff99', 1, [[x, yy], [x - 3, yy + 9]]); });
+    many(5, i => { const s = (t * .7 + i / 5) % 1; g.strokeStyle = `rgba(220,235,255,${1 - s})`; g.beginPath(); g.ellipse(w * (.1 + i * .2), h * .93, s * 16, s * 4, 0, 0, 7); g.stroke(); });
+    if (kind === 'lightning' && t % 6 < .4) {
+      g.fillStyle = '#aab4ff30'; g.fillRect(0, 0, w, h);
+      const x = w * (.2 + (Math.floor(t / 6) * .37) % .6);
+      line('#eef0ff', 2.5, [[x, 0], [x - 9, h * .3], [x + 5, h * .4], [x - 8, h * .68], [x + 2, h * .9]]);
+      line('#c9ceff', 1, [[x + 5, h * .4], [x + 22, h * .55], [x + 18, h * .7]]);
+    }
+  }
+}
+const scenes = [...document.querySelectorAll('header.logo, .bar')].map(host => {
+  const c = document.createElement('canvas'); c.className = 'scene'; host.prepend(c); return c;
+});
+let painted = '';
+function animateScenes(now) {
+  const kind = document.body.dataset.weather || 'winter';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const key = kind + innerWidth;
+  if (!still || key !== painted) scenes.forEach(c => paint(c, SKY[kind] ? kind : 'normal', still ? 1 : now / 1000, !c.parentElement.classList.contains('bar')));
+  painted = key;
+  requestAnimationFrame(animateScenes);
+}
+if (scenes.length) requestAnimationFrame(animateScenes);
