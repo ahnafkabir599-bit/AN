@@ -59,14 +59,14 @@ ${db.contacts.map(c => `<a class="btn" data-contact="${esc(c.type)}" target="_bl
   cart: () => {
     if (!need()) return '';
     const l = items();
-    return `<h2>Cart</h2>${l.map((p, i) => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.name)}<br><b>৳${price(p)}</b></div><button onclick="me().cart.splice(${i},1);save(db);show()">Remove</button></div>`).join('') || 'Your cart is empty.'}
+    return `<h2>Cart</h2>${grouped(l).map(([p, n]) => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.name)} <b>×${n}</b><br><b>৳${price(p) * n}</b></div><button onclick="removeOne('${p.id}')">Remove</button></div>`).join('') || 'Your cart is empty.'}
 ${l.length ? '<a class="btn" href="#checkout">Check out</a>' : ''}`;
   },
   checkout: () => {
     if (!need() || !items().length) return 'Your cart is empty.';
     const u = me(), l = items(), sum = l.reduce((a, p) => a + price(p), 0), fee = u.city === 'Dhaka' ? 80 : 130;
     return `<h2>Check out</h2><div class="box" translate="no">${esc(u.name)}<br>${esc(u.phone)}<br>${esc(u.address)}, ${esc(u.area)}, ${esc(u.city)}</div>
-${l.map(p => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.name)}</div><b>৳${price(p)}</b></div>`).join('')}
+${grouped(l).map(([p, n]) => `<div class="box row">${thumb(p.id)}<div translate="no">${esc(p.name)} <b>×${n}</b></div><b>৳${price(p) * n}</b></div>`).join('')}
 <div class="box"><span>Products</span> ৳${sum} + <span>Delivery</span> ৳${fee} (${fee === 80 ? '1–3' : '2–5'} <span>days</span>)<br><b><span>Total</span> ৳${sum + fee}</b></div><button onclick="order(${fee})">Confirm order</button>`;
   },
   done: () => { setTimeout(() => location.hash = 'home', 5000); return '<h2>Order confirmed</h2>'; },
@@ -110,8 +110,12 @@ async function profileSave(el) {
   } catch (e) { alert(e.message); }
 }
 const items = () => (me().cart || []).map(id => db.products.find(p => p.id === id)).filter(Boolean);
+// [product, quantity] pairs
+const grouped = l => [...l.reduce((m, p) => m.set(p, (m.get(p) || 0) + 1), new Map())];
+function removeOne(id) { me().cart.splice(me().cart.indexOf(id), 1); save(db); show(); }
 function order(fee) {
-  items().forEach((p, i) => db.orders.push({id: uid() + i, email: me().email, pid: p.id, name: p.name, price: price(p), listPrice: p.price, offer: p.offer || 0, desc: p.desc, fee, at: Date.now()}));
+  const at = Date.now();
+  items().forEach((p, i) => db.orders.push({id: uid() + i, email: me().email, pid: p.id, name: p.name, price: price(p), listPrice: p.price, offer: p.offer || 0, desc: p.desc, fee, at}));
   me().cart = []; save(db); location.hash = 'done';
 }
 // Order updates for the logged-in customer, newest first
