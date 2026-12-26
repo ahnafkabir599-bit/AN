@@ -14,17 +14,16 @@ async function load() {
   const db = {notices: [], ticker: [], cats: [], products: [], contacts: [], users: [], orders: []};
   const user = auth.currentUser;
   const mine = user && !isAdmin;
-  const [content, reviews, users, orders] = await Promise.all([
+  const [content, users, orders] = await Promise.all([
     fs.collection('store').get(),
-    list(fs.collection('reviews')),
     isAdmin ? list(fs.collection('users')) : mine ? fs.doc('users/' + user.uid).get().then(d => d.exists ? [d.data()] : []) : [],
     isAdmin ? list(fs.collection('orders')) : mine ? list(fs.collection('orders').where('uid', '==', user.uid)) : []
   ]);
   content.forEach(d => db[d.id] = d.data().items);
-  Object.assign(db, {reviews, users, orders});
+  Object.assign(db, {users, orders});
   if (!isAdmin) user ? localStorage.email = user.email : localStorage.removeItem('email');
   db.orders.sort((a, b) => a.at - b.at);
-  [...db.orders, ...db.reviews].forEach(x => known.add(x.id));
+  db.orders.forEach(x => known.add(x.id));
   return db;
 }
 
@@ -32,9 +31,6 @@ async function write(db, key) {
   if (isAdmin) {
     if (CONTENT.includes(key)) await fs.doc('store/' + key).set({items: JSON.parse(JSON.stringify(db[key]))});
     if (key === 'orders') for (const o of db.orders.filter(o => o.done)) await fs.doc('orders/' + o.id).update({done: true, doneAt: o.doneAt || Date.now()});
-    if (key === 'reviews') for (const id of known) {
-      if (!db.orders.some(o => o.id === id && !o.reviewed) && !db.reviews.some(r => r.id === id)) await fs.doc('reviews/' + id).delete();
-    }
     return;
   }
   const user = auth.currentUser, me = db.users[0];
@@ -45,12 +41,7 @@ async function write(db, key) {
     const ref = fs.collection('orders').doc();
     o.id = ref.id; added.push(ref.id);
     batch.set(ref, {uid: user.uid, email: user.email, pid: o.pid, name: o.name, desc: o.desc || '', price: Number(o.price),
-      listPrice: Number(o.listPrice), offer: Number(o.offer) || 0, fee: o.fee, at: o.at, done: false, reviewed: false});
-  }
-  for (const r of db.reviews.filter(r => !known.has(r.id))) {
-    added.push(r.id);
-    batch.set(fs.doc('reviews/' + r.id), {pid: r.pid, name: r.name, stars: r.stars, text: r.text});
-    batch.update(fs.doc('orders/' + r.id), {reviewed: true});
+      listPrice: Number(o.listPrice), offer: Number(o.offer) || 0, fee: o.fee, at: o.at, done: false});
   }
   await batch.commit();
   added.forEach(id => known.add(id));
