@@ -14,7 +14,7 @@ const WHERE = {
   user: '[href="#profile"],[onclick="tab=\'a\';show()"]', box: '[href^="#orders"],[href="#products"],[onclick="tab=\'o\';show()"],[onclick="tab=\'p\';editing=null;show()"],[onclick="tab=\'c\';editing=null;show()"],[onclick^="otab="]',
   mail: '[data-contact="Gmail"],[href="#contact"],[onclick="tab=\'k\';editing=null;show()"]', globe: '#langBtn', sun: '[onclick^="theme"],[onclick="tab=\'w\';show()"],[onclick^="setW("]',
   edit: '[href="#edit"],[onclick^="editing="],[onclick^="review("],[onclick="tab=\'r\';show()"],[onclick="tab=\'n\';editing=null;show()"]', trash: '[data-del],[onclick^="del("],[onclick^="remove"],[onclick^="me().cart"]',
-  check: '[onclick^="order("],[onclick^="mark("],[onclick^="sendReview"],form button', copy: '[data-c]', out: '[onclick^="logout"]', plus: '[href="#register"]'
+  check: '[onclick^="order("],[onclick*="mark("],[onclick^="sendReview"],form button', copy: '[data-c]', out: '[onclick^="logout"]', plus: '[href="#register"]'
 };
 function addIcons() {
   for (const [name, selector] of Object.entries(WHERE)) document.querySelectorAll(selector).forEach(el => {
