@@ -2,7 +2,7 @@
 const BN = localStorage.lang === 'bn';
 const WORDS = {
 'Profile':'প্রোফাইল','Orders':'অর্ডার','Products':'পণ্য','Contact Us':'যোগাযোগ করুন','About Us':'আমাদের সম্পর্কে','Light / Dark':'লাইট / ডার্ক',
-'🏠 Home':'🏠 হোম','🛒 Cart':'🛒 কার্ট','🔔 Alerts':'🔔 নোটিফিকেশন','Cart':'কার্ট','Add to cart':'কার্টে যোগ করুন','Added to cart':'কার্টে যোগ হয়েছে',
+'Home':'হোম','Alerts':'নোটিফিকেশন','Cart':'কার্ট','Add to cart':'কার্টে যোগ করুন','Added to cart':'কার্টে যোগ হয়েছে',
 'Search products':'পণ্য খুঁজুন','Recently uploaded':'সম্প্রতি যোগ করা','All products':'সব পণ্য','Results':'ফলাফল','No products yet.':'এখনও কোনো পণ্য নেই।',
 'Product not found':'পণ্য পাওয়া যায়নি','Your everyday online shop in Bangladesh.':'বাংলাদেশে আপনার প্রতিদিনের অনলাইন দোকান।',
 'AN Store is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.':'AN Store বাংলাদেশে আপনার প্রতিদিনের অনলাইন দোকান। ঢাকার ভেতরে ১–৩ দিনে এবং ঢাকার বাইরে ২–৫ দিনে ডেলিভারি দেওয়া হয়।',
