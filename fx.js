@@ -4,7 +4,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   // Flip the page in on every navigation
   addEventListener('hashchange', () => page.animate(
     [{opacity: 0, transform: 'perspective(900px) rotateX(8deg) translateY(24px)'}, {opacity: 1, transform: 'none'}],
-    {duration: 450, easing: 'ease-out'}));
+    {duration: 220, easing: 'ease-out'}));
   // Product cards tilt toward the finger or mouse
   let tilted;
   const reset = () => { if (tilted) tilted.style.transform = ''; tilted = null; };
@@ -31,7 +31,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     if (!x.isIntersecting) return;
     seen.unobserve(x.target);
     x.target.animate([{opacity: 0, transform: 'perspective(700px) rotateY(-35deg) translateY(40px)'}, {opacity: 1, transform: 'none'}],
-      {duration: 600, delay: Math.min(i, 6) * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'});
+      {duration: 400, delay: Math.min(i, 6) * 40, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards'});
   }));
   new MutationObserver(() => document.querySelectorAll('#app .card:not([data-fx]), #app .box:not([data-fx]), #app .cat:not([data-fx])')
     .forEach(el => { el.dataset.fx = 1; seen.observe(el); }))
