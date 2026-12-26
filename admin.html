@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=9"></head><body>
+<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=10"></head><body>
 <header><b>AN STORE Admin</b></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js?v=9"></script>
-<script src="ui.js?v=9"></script>
+<script src="store.js?v=10"></script>
+<script src="ui.js?v=10"></script>
+<script>ICONS.x = 'M6 6l12 12M18 6L6 18'; WHERE.x = '[data-cancel]';</script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
 const opened = new Set();
@@ -82,7 +83,8 @@ function checkouts(stage) {
 function orderRow(g) {
   const o = g[0], u = db.users.find(u => u.email === o.email) || {}, p = db.products.find(p => p.id === o.pid) || {};
   const counts = g.reduce((m, x) => m.set(x.name, (m.get(x.name) || 0) + 1), new Map());
-  const names = [...counts].map(([name, n]) => `${name} ×${n}`);
+  const asked = g.filter(x => x.cancelRequest);
+  const names = [...counts].map(([name, n]) => `${name} ×${n}${asked.some(x => x.name === name) ? ' (cancel requested)' : ''}`);
   const total = g.reduce((sum, x) => sum + x.price, 0) + o.fee;
   const wrong = g.some(x => { const q = db.products.find(q => q.id === x.pid); return q && x.price !== price(q); });
   const info = [`Name: ${u.name}`, `Phone: ${u.phone}`, `Email: ${o.email}`, `Address: ${u.address}, ${u.area}, ${u.city}`, '', 'Products:', ...names, '', `Total: ৳${total}`,
@@ -90,6 +92,7 @@ function orderRow(g) {
   const ids = g.map(x => x.id).join(',');
   const button = (label, attrs) => `<button aria-label="${label}" title="${label}" ${attrs}></button>`;
   const buttons = otab === 'S' ? button('Copy', `data-c="${esc(info)}" onclick="event.preventDefault();navigator.clipboard.writeText(this.dataset.c);toast('Copied')"`) + button('Delivered', `onclick="event.preventDefault();mark('${ids}')"`)
+    + (asked.length ? button('Cancel', `data-cancel onclick="event.preventDefault();cancelOrder('${asked.map(x => x.id)}')"`) : '')
     : otab === 'D' ? button('Remove', `data-del onclick="event.preventDefault();hideOrder('${ids}')"`) : '';
   return `<details class="box" ${opened.has(o.id) ? 'open' : ''} ontoggle="this.open?opened.add('${o.id}'):opened.delete('${o.id}')">
 <summary class="row">${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<div>${esc(u.name)}<br><small>${esc(names.join(', '))}</small><br><b>৳${total}</b></div>${buttons}</summary>
@@ -105,6 +108,7 @@ async function updateOrders(ids, change) {
 }
 function mark(ids) { if (confirm('Mark as delivered?')) updateOrders(ids, {done: true, doneAt: Date.now()}); }
 function hideOrder(ids) { if (confirm('Remove this order from the admin page?')) updateOrders(ids, {hidden: true}); }
+function cancelOrder(ids) { if (confirm('Cancel the requested products?')) updateOrders(ids, {cancelled: true}); }
 async function sendReset(email) {
   if (!confirm('Send a password reset email to ' + email + '?')) return;
   try { await auth.sendPasswordResetEmail(email); toast('Reset email sent'); }
