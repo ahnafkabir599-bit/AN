@@ -34,8 +34,8 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
   search: q => `<h2>Results</h2>${grid(db.products.filter(p => p.name.toLowerCase().includes(decodeURIComponent(q).toLowerCase())))}<h2>Recently uploaded</h2>${grid(recent())}`,
   product: id => {
     const p = db.products.find(x => x.id === id);
-    return p ? `<div class="slide">${p.files.map(f => `<div class="card" style="width:260px">${media(f)}</div>`).join('')}</div>
-<h2 translate="no">${esc(p.name)}</h2><p><b>৳${price(p)}</b></p><p>${esc(p.desc)}</p><button onclick="add('${p.id}')">Add to cart</button><h2>Reviews</h2>${reviews(p.id)}` : 'Product not found';
+    return p ? `<div class="detail"><div class="slide">${p.files.map(f => `<div class="shot" onclick="zoom(this)">${media(f)}</div>`).join('')}</div>
+<div class="info"><h2 translate="no">${esc(p.name)}</h2><p><b>৳${price(p)}</b> ${p.offer > 0 ? `<s>৳${p.price}</s>` : ''}</p><p>${esc(p.desc)}</p><button onclick="add('${p.id}')">Add to cart</button><h2>Reviews</h2>${reviews(p.id)}</div></div>` : 'Product not found';
   },
   login: () => `<h2>Log in</h2><form onsubmit="event.preventDefault();login(this)">
 <input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Log in</button></form>
