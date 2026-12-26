@@ -171,3 +171,16 @@ body::before{filter:blur(75px);background:radial-gradient(circle at 18% 22%,var(
 body.dark :is(.card,.box,.cat,footer,input,select,textarea){border-color:#ffffff1f}
 body[data-weather] :is(button,.btn):not(header button){background-color:var(--btn);color:#fff;font-weight:700;border:1px solid #ffffffb3;text-shadow:0 1px 2px #0006}
 body[data-weather=desert] :is(button,.btn){background-image:none}
+/* Light mode for phones: no live blur, no looping button or background effects */
+body::before{filter:none;animation:none;opacity:.75}
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body{--glass:#ffffffd9}body.dark{--glass:#12201ee6}
+body[data-weather] :is(button,.btn){animation:none;background-image:none}
+header b,header.logo b{animation:none}
+.track{will-change:transform}
+/* Light menu: one quick slide, no per-button effects */
+.menu{transition:transform .18s ease-out;will-change:transform}
+.menu>*,.menu.open>*{opacity:1;transform:none;transition:none;transition-delay:0s}
+body[data-weather] .menu :is(button,.btn){box-shadow:none;text-shadow:none}
+header>button,header>button .ic,.menu .ic{transition:none;transform:none!important}
+.ripple{display:none}
