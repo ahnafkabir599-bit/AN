@@ -16,7 +16,7 @@ const WHERE = {
 function addIcons() {
   for (const [name, selector] of Object.entries(WHERE)) document.querySelectorAll(selector).forEach(el => {
     if (el.querySelector(':scope > .ic')) return;
-    el.insertAdjacentHTML('afterbegin', `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);
+    el.insertAdjacentHTML('afterbegin', `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`);
   });
 }
 new MutationObserver(addIcons).observe(document.body, {childList: true, subtree: true});
@@ -34,7 +34,7 @@ function setWeather(kind) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || kind === weather) return;
   weather = kind;
   if (!canvas) {
-    canvas = document.createElement('canvas'); canvas.className = 'sky'; document.body.append(canvas); ctx = canvas.getContext('2d');
+    canvas = document.createElement('canvas'); canvas.className = 'sky'; canvas.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:8'; document.body.append(canvas); ctx = canvas.getContext('2d');
     const resize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
     resize(); addEventListener('resize', resize);
     ['pointerdown', 'pointermove', 'touchmove'].forEach(n => addEventListener(n, e => { const p = e.touches?.[0] || e; finger = {x: p.clientX, y: p.clientY, at: Date.now()}; }, {passive: true}));
