@@ -117,3 +117,7 @@ body[data-weather=desert] #app:empty::after{background-image:url("data:image/svg
 /* Slightly smaller product cards */
 .card{width:120px;font-size:12px}.card button{font-size:11px;padding:7px 2px}
 .grid{grid-template-columns:repeat(auto-fill,140px);justify-content:center}.grid .card{width:auto}
+/* Smooth icons */
+.ic{shape-rendering:geometricPrecision;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+button:active .ic,a:active .ic,a:hover .ic,button:hover .ic{transform:scale(1.25) translateY(-2px)}
+summary.row button{flex:none}
