@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=6"></head><body>
+<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=7"></head><body>
 <header><b>AN STORE Admin</b></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js?v=6"></script>
-<script src="ui.js?v=6"></script>
+<script src="store.js?v=7"></script>
+<script src="ui.js?v=7"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
 const opened = new Set();
@@ -25,7 +25,7 @@ const TABS = {
   k: ['Contacts', 'contacts', x => `<select name="type">${['WhatsApp', 'Instagram', 'Facebook', 'Telegram', 'Gmail'].map(t => `<option ${t === x.type ? 'selected' : ''}>${t}</option>`).join('')}</select>` + inp('value', 'Number, username or email', x.value), x => esc(x.type + ': ' + x.value)]
 };
 function show() {
-  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='r';show()">Reviews</button> <button onclick="tab='w';show()">Weather</button>`;
+  let html = Object.entries(TABS).map(([k, v]) => `<button onclick="tab='${k}';editing=null;show()">${v[0]}</button> `).join('') + `<button onclick="tab='o';show()">Orders</button> <button onclick="tab='a';show()">Accounts</button> <button onclick="tab='w';show()">Weather</button>`;
   if (tab === 'o') html += '<h2>Orders</h2>' + ['P', 'S', 'D'].map(s => `<button onclick="otab='${s}';show()">${s} Orders (${db.orders.filter(o => stageOf(o) === s).length})</button> `).join('') + (db.orders.filter(o => stageOf(o) === otab).map(o => {
     const u = db.users.find(u => u.email === o.email) || {};
     const stage = o.done ? 'D Orders' : Date.now() - o.at < 120000 ? 'P Orders' : 'S Orders';
@@ -45,10 +45,6 @@ function show() {
     return `<div class="box"><b>${stage}</b>${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders here.</p>');
   else if (tab === 'w') html += `<h2>Weather: ${esc(db.weather || 'winter')}</h2>` + ['Winter', 'Normal', 'Rainy', 'Lightning', 'Desert'].map(w => `<button onclick="setW('${w.toLowerCase()}')">${w}</button>`).join('');
-  else if (tab === 'r') html += '<h2>Reviews</h2>' + (db.products.map(p => {
-    const l = db.reviews.filter(r => r.pid === p.id);
-    return `<details class="box"><summary>${esc(p.name)} (${l.length})</summary>${l.map(r => `<p>${esc(r.name)}, ${r.stars}★: ${esc(r.text)} <button onclick="removeReview('${r.id}')">Remove</button></p>`).join('') || '<p>No reviews.</p>'}</details>`;
-  }).join('') || '<p>No products yet.</p>');
   else if (tab === 'a') html += '<h2>Accounts</h2>' + (db.users.map(u => `<details class="box"><summary>${esc(u.name)} (${esc(u.email)})</summary>
 Phone: ${esc(u.phone)}<br>City: ${esc(u.city)}<br>Area: ${esc(u.area)}<br>Address: ${esc(u.address)}</details>`).join('') || '<p>No accounts yet.</p>');
   else {
@@ -97,7 +93,6 @@ async function hideOrder(id) {
   try { await fs.doc('orders/' + id).update({hidden: true}); db = await load(); show(); }
   catch (e) { alert('Not deleted: ' + e.message); }
 }
-function removeReview(id) { if (!confirm('Remove this review?')) return; db.reviews = db.reviews.filter(r => r.id !== id); save(db, 'reviews'); show(); }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !db) return;
   db = await load();
