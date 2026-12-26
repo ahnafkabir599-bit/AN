@@ -1,23 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=3"></head><body>
+<title>AN STORE Admin</title><link rel="stylesheet" href="style.css?v=4"></head><body>
 <header><b>AN STORE Admin</b></header>
 <main id="app"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js?v=3"></script>
-<script src="ui.js?v=3"></script>
+<script src="store.js?v=4"></script>
+<script src="ui.js?v=4"></script>
 <script>
 let db, tab = 'n', editing = null, otab = 'P';
-const stageOf = o => o.done ? 'D' : Date.now() - o.at < 120000 ? 'P' : 'S';
+const opened = new Set();
+const stageOf = o => o.hidden ? 'X' : o.done ? 'D' : Date.now() - o.at < 120000 ? 'P' : 'S';
 setInterval(() => { if (db && tab === 'o') show(); }, 30000);
 const file = n => `<input type="file" name="${n}" accept="image/*,video/*" ${n === 'files' ? 'multiple' : ''}>`;
 const cats = v => `<select name="cat" required><option value="">Catalogue</option>${db.cats.map(c => `<option value="${c.id}" ${c.id === v ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>`;
 const inp = (n, l, v, t = 'text') => `<input name="${n}" type="${t}" placeholder="${l}" value="${esc(v)}">`;
 const TABS = {
-  n: ['N Board', 'notices', x => file('file') + cats(x.cat), x => media(x.file)],
+  n: ['N Board', 'notices', x => file('file') + cats(x.cat).replace(' required', '').replace('>Catalogue<', '>Catalogue (optional)<'), x => media(x.file)],
   t: ['Notice', 'ticker', x => inp('text', 'Notice text', x.text), x => esc(x.text)],
   c: ['Catalogue', 'cats', x => inp('name', 'Catalogue name', x.name) + file('img'), x => media(x.img) + esc(x.name)],
   p: ['Products', 'products', x => inp('name', 'Product name', x.name) + `<textarea name="desc" placeholder="Description">${esc(x.desc)}</textarea>` + file('files') + cats(x.cat) + inp('price', 'Price', x.price, 'number') + inp('offer', 'Offer %', x.offer, 'number'), x => media(x.files[0]) + esc(x.name) + ' ৳' + price(x)],
@@ -37,6 +38,10 @@ function show() {
       `Delivery charge (once per checkout, not per product): ৳${o.fee}`,
       p.price && o.price !== price(p) ? 'WARNING: price differs from the current product price' : ''
     ].join('\n');
+    // D Orders: a short list that opens on tap
+    if (stage === 'D') return `<details class="box" ${opened.has(o.id) ? 'open' : ''} ontoggle="this.open?opened.add('${o.id}'):opened.delete('${o.id}')">
+<summary class="row"><span class="thumb">${media(p.files?.[0])}</span><div>${esc(o.name)}<br><small>${esc(u.name)}</small></div><button data-del aria-label="Delete" onclick="event.preventDefault();hideOrder('${o.id}')"></button></summary>
+<pre style="white-space:pre-wrap;text-align:left">${esc(info)}</pre></details>`;
     return `<div class="box"><b>${stage}</b>${p.files ? `<span class="thumb">${media(p.files[0])}</span>` : ''}<pre style="white-space:pre-wrap">${esc(info)}</pre><button data-c="${esc(info)}" onclick="navigator.clipboard.writeText(this.dataset.c)">Copy</button> ${stage === 'S Orders' ? `<button onclick="mark('${o.id}')">Delivered</button>` : ''}</div>`;
   }).join('') || '<p>No orders here.</p>');
   else if (tab === 'w') html += `<h2>Weather: ${esc(db.weather || 'winter')}</h2>` + ['Winter', 'Normal', 'Rainy', 'Lightning', 'Desert'].map(w => `<button onclick="setW('${w.toLowerCase()}')">${w}</button>`).join('');
@@ -86,6 +91,12 @@ async function put(el) {
 function del(id) { if (!confirm('Delete this?')) return; const k = TABS[tab][1]; db[k] = db[k].filter(i => i.id !== id); save(db, k); show(); }
 function mark(id) { db.orders.find(o => o.id === id).done = true; db.orders.find(o => o.id === id).doneAt = Date.now(); save(db, 'orders'); show(); }
 async function setW(w) { db.weather = w; await save(db, 'weather'); db = await load(); show(); }
+// Removes the order from the admin page only; the customer still sees it
+async function hideOrder(id) {
+  if (!confirm('Delete this order from the admin page?')) return;
+  try { await fs.doc('orders/' + id).update({hidden: true}); db = await load(); show(); }
+  catch (e) { alert('Not deleted: ' + e.message); }
+}
 function removeReview(id) { if (!confirm('Remove this review?')) return; db.reviews = db.reviews.filter(r => r.id !== id); save(db, 'reviews'); show(); }
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden || !db) return;
