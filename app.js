@@ -47,8 +47,8 @@ ${db.cats.map(c => `<h2>${esc(c.name)}</h2><div class="cat"><a href="#cat/${c.id
     return `<h2>Notifications</h2>${l.map(a => `<div class="box"><b>${a.text}</b><br><span translate="no">${esc(a.name)}</span><br><small>${new Date(a.at).toLocaleString(BN ? 'bn-BD' : 'en-GB')}</small></div>`).join('') || '<p>No notifications yet.</p>'}`;
   },
   about: () => `<h2>About Us</h2><p>AN STORE is your everyday online shop in Bangladesh. We deliver inside Dhaka in 1–3 days and outside Dhaka in 2–5 days.</p>`,
-  contact: () => `<h2>Contact Us</h2><button onclick="resetPassword()">Send password reset email</button><p>Forgot your password? Send us a message with your registered email and phone number.</p>
-${db.contacts.map(c => `<a class="btn" target="_blank" rel="noopener" href="${link(c)}">${esc(c.type)}</a> `).join('') || '<p>No contact options added yet.</p>'}`,
+  contact: () => `<h2>Contact Us</h2>
+${db.contacts.map(c => `<a class="btn" data-contact="${esc(c.type)}" target="_blank" rel="noopener" href="${link(c)}">${esc(c.type)}</a> `).join('') || '<p>No contact options added yet.</p>'}`,
   register: () => form('Register', {email: sessionStorage.pending}),
   edit: () => need() ? form('Edit profile', me()) : '',
   profile: () => {
@@ -87,12 +87,6 @@ async function login(el) {
   } catch { alert(t('Wrong email or password. New here? Tap Create account.')); }
 }
 async function logout() { await auth.signOut(); localStorage.removeItem('email'); db = await load(); location.hash = 'login'; }
-async function resetPassword() {
-  const email = prompt(t('Email'));
-  if (!email) return;
-  try { await auth.sendPasswordResetEmail(email.trim()); alert(t('If this account exists, a reset email has been sent.')); }
-  catch (e) { alert(e.message); }
-}
 function link(c) {
   const v = c.value.trim(), id = encodeURIComponent(v.replace(/^@/, ''));
   if (c.type === 'WhatsApp') return 'https://wa.me/' + v.replace(/\D/g, '').replace(/^0/, '880');
