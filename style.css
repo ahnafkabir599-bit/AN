@@ -81,3 +81,26 @@ input[type=search]{border-radius:999px;padding:12px 18px;box-shadow:0 3px 12px #
 h2{text-align:center}h2::after{margin:4px auto 0}
 .cat{background:var(--card);border-radius:14px;padding:10px;align-items:center}
 footer{background:var(--card);border-radius:18px;margin-top:24px}
+/* Weather banners: the store name is part of each picture */
+header.logo{height:clamp(96px,27.3vw,170px);animation:none;background:url(normal.jpg) center/cover}
+header.logo b{position:absolute;opacity:0}
+header.logo>button{top:8px;left:8px;background:#0007}
+body[data-weather=winter] header.logo{background-image:url(winter.jpg)}
+body[data-weather=rainy] header.logo{background-image:url(rainy.jpg)}
+body[data-weather=lightning] header.logo{background-image:url(lightning.jpg)}
+body[data-weather=desert] header.logo{background-image:url(desert.jpg)}
+/* Smaller product cards */
+.card{width:136px;font-size:13px}.card button{font-size:12px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.cat>a{width:72px;font-size:12px}.cat>a img,.cat>a video{width:68px;height:68px}
+/* Product page */
+.detail{text-align:left}
+.detail .slide{gap:10px}
+.shot{flex:none;width:min(100%,520px);margin:0 auto;scroll-snap-align:center;cursor:zoom-in;background:#fff;border-radius:14px;overflow:hidden}
+.shot img,.shot video{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.info h2{text-align:left}.info h2::after{margin-left:0}
+@media(min-width:800px){.detail{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.detail .slide{min-width:0}}
+dialog.zoom{width:96vw;max-width:900px;padding:0;background:#000;cursor:zoom-out}
+.zoom img,.zoom video{display:block;width:100%;max-height:88vh;object-fit:contain}
+.bar a{position:relative}
+#badge:not(:empty){position:absolute;top:-4px;right:-10px;background:var(--hot);color:#222;border-radius:999px;padding:0 6px;font-size:11px}
