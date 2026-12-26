@@ -3,17 +3,17 @@
 <title>AN Store</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><button onclick="menu.classList.toggle('open')" aria-label="Menu">☰</button><b>AN Store</b></header>
+<header><button onclick="menu.classList.toggle('open')" aria-label="Menu"></button><b>AN Store</b></header>
 <nav class="menu" id="menu" onclick="this.classList.remove('open')">
 <a class="btn" href="#profile">Profile</a><a class="btn" href="#orders">Orders</a><a class="btn" href="#products">Products</a>
 <a class="btn" href="#contact">Contact Us</a>
 <button onclick="language()" id="langBtn" translate="no">বাংলা</button>
 <button onclick="theme()">Light / Dark</button></nav>
 <main id="app"></main>
-<nav class="bar"><a href="#home">🏠 Home</a><a href="#notifications"><span>🔔 Alerts</span> <b id="badge"></b></a><a href="#cart">🛒 Cart</a></nav>
+<nav class="bar"><a href="#home"><span>Home</span></a><a href="#notifications"><span>Alerts</span> <b id="badge"></b></a><a href="#cart"><span>Cart</span></a></nav>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="store.js"></script><script src="lang.js"></script><script src="app.js"></script><script src="fx.js"></script>
+<script src="store.js"></script><script src="lang.js"></script><script src="ui.js"></script><script src="app.js"></script><script src="fx.js"></script>
 </body></html>
