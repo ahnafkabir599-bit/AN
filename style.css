@@ -121,3 +121,8 @@ body[data-weather=desert] #app:empty::after{background-image:url("data:image/svg
 .ic{shape-rendering:geometricPrecision;transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
 button:active .ic,a:active .ic,a:hover .ic,button:hover .ic{transform:scale(1.25) translateY(-2px)}
 summary.row button{flex:none}
+/* Shorter floating bottom bar */
+.bar{left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(80%,400px);border-radius:999px;padding:5px 14px;box-shadow:0 6px 20px #0004;overflow:hidden}
+body{padding-bottom:84px}
+summary.row{list-style:none;cursor:pointer}
+body[data-weather=winter] header.logo b{text-shadow:1px 1px 0 #0007,2px 2px 0 #0005,3px 3px 0 #0003,0 8px 12px #0004}
