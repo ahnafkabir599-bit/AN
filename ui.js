@@ -29,8 +29,22 @@ function toast(text) {
   setTimeout(() => el.remove(), 1800);
 }
 
+// Tap a product picture to see it large; tap again to close
+function zoom(el) {
+  const big = el.querySelector('img,video').cloneNode();
+  if (big.tagName === 'VIDEO') big.controls = true;
+  const box = document.createElement('dialog');
+  box.className = 'zoom';
+  box.append(big);
+  box.onclick = () => box.remove();
+  addEventListener('hashchange', () => box.remove(), {once: true});
+  document.body.append(box);
+  box.showModal();
+}
+
 let weather = 'normal', drops = [], flash = 0, ctx, canvas, finger = null;
 function setWeather(kind) {
+  document.body.dataset.weather = kind; // picks the header banner
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || kind === weather) return;
   weather = kind;
   if (!canvas) {
